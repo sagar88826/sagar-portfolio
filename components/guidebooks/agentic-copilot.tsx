@@ -2055,7 +2055,7 @@ export function AgenticCopilot() {
             "font-mono text-[13px] tracking-[0.05em] text-[var(--cyan)]"
           }
         >
-          sm.dev
+          sm.
         </Link>
         <div
           className={

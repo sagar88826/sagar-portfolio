@@ -81,7 +81,7 @@ export function GuidebooksIndex() {
           href="/"
           className="font-mono text-[13px] tracking-[0.05em] text-[var(--cyan)]"
         >
-          sm.dev
+          sm.
         </Link>
         <div className="hidden items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-[var(--muted)] md:flex">
           <span className="text-[var(--muted2)]">Guidebooks</span>

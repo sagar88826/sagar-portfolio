@@ -9,9 +9,11 @@ import {
   Building2,
   FolderGit2,
   Globe,
+  Menu,
   Mail,
   Moon,
   SunMedium,
+  X,
   type LucideIcon,
 } from "lucide-react"
 import Link from "next/link"
@@ -496,6 +498,7 @@ function getProjectToneClass(tone: ProjectTone) {
 
 export function PortfolioPage() {
   const [glitchActive, setGlitchActive] = React.useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = React.useState(false)
 
   React.useEffect(() => {
     let timeoutId = 0
@@ -532,7 +535,7 @@ export function PortfolioPage() {
       ))}
 
       <nav className={styles.nav}>
-        <div className={styles.navLogo}>sm.dev</div>
+        <div className={styles.navLogo}>sm.</div>
         <div className={styles.navLinks}>
           {NAV_LINKS.map((link) => (
             <Link key={link.href} href={link.href}>
@@ -543,6 +546,46 @@ export function PortfolioPage() {
         <div className={styles.navRight}>
           <ThemeToggle />
           <a href="#contact" className={styles.navCta}>
+            Get in Touch
+            <ArrowRight className={styles.inlineIcon} />
+          </a>
+          <button
+            type="button"
+            className={styles.mobileNavToggle}
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-nav"
+            aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? (
+              <X className={styles.mobileNavIcon} />
+            ) : (
+              <Menu className={styles.mobileNavIcon} />
+            )}
+          </button>
+        </div>
+        <div
+          id="mobile-nav"
+          className={cn(
+            styles.mobileNavPanel,
+            mobileNavOpen && styles.mobileNavPanelOpen
+          )}
+        >
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={styles.mobileNavLink}
+              onClick={() => setMobileNavOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <a
+            href="#contact"
+            className={styles.mobileNavCta}
+            onClick={() => setMobileNavOpen(false)}
+          >
             Get in Touch
             <ArrowRight className={styles.inlineIcon} />
           </a>

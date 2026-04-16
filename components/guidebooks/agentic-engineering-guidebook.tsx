@@ -77,7 +77,7 @@ export function AgenticEngineeringGuidebook() {
             "font-mono text-[13px] tracking-[0.05em] text-[var(--cyan)]"
           }
         >
-          sm.dev
+          sm.
         </Link>
         <div
           className={
@@ -206,7 +206,11 @@ export function AgenticEngineeringGuidebook() {
         {/* ══════════════════════════════════════
             CHAPTER 0 — THE GOLDEN MINDSET SHIFT
         ═══════════════════════════════════════ */}
-        <div className={"relative z-1 mb-16"}>
+        <div
+          className={
+            "relative z-1 mb-16 max-w-full overflow-x-hidden [&_code]:max-w-full [&_p]:max-w-full [&_p]:break-words [&_span]:max-w-full"
+          }
+        >
           <div
             className={
               "mb-3 flex items-center gap-2.5 font-mono text-[11px] tracking-[3px] text-[var(--cyan)] uppercase after:h-px after:flex-1 after:bg-[var(--border2)] after:content-['']"
@@ -413,17 +417,17 @@ export function AgenticEngineeringGuidebook() {
 
           <div className={"flex flex-col"}>
             {/* STEP 1 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   01
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -486,17 +490,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 2 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   02
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -560,17 +564,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 3 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   03
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -651,17 +655,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 4 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   04
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -738,17 +742,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 5 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   05
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -791,17 +795,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 6 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   06
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -818,7 +822,7 @@ export function AgenticEngineeringGuidebook() {
 
                 <div
                   className={
-                    "relative z-1 my-7 rounded-2xl border border-[var(--border2)] bg-[var(--bg2)] px-7 py-9"
+                    "relative z-1 my-7 max-w-full rounded-2xl border border-[var(--border2)] bg-[var(--bg2)] px-4 py-6 sm:px-7 sm:py-9"
                   }
                 >
                   <div
@@ -828,27 +832,27 @@ export function AgenticEngineeringGuidebook() {
                   >
                     The UI Error Recovery Loop
                   </div>
-                  <div className={"mb-3 flex flex-wrap items-center gap-2"}>
+                  <div className={"mb-3 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center"}>
                     <div
                       className={cn(
-                        "rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] whitespace-nowrap text-[var(--text)]",
+                        "w-full rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)] break-words sm:w-auto",
                         "border-[var(--redBorder)] text-[var(--red)]"
                       )}
                     >
                       Browser Error Found
                     </div>
-                    <div className={"text-lg text-[var(--muted)]"}>→</div>
+                    <div className={"hidden text-lg text-[var(--muted)] sm:block"}>→</div>
                     <div
                       className={
-                        "rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] whitespace-nowrap text-[var(--text)]"
+                        "w-full rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)] break-words sm:w-auto"
                       }
                     >
                       Identify exact failing action
                     </div>
-                    <div className={"text-lg text-[var(--muted)]"}>→</div>
+                    <div className={"hidden text-lg text-[var(--muted)] sm:block"}>→</div>
                     <div
                       className={cn(
-                        "rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] whitespace-nowrap text-[var(--text)]",
+                        "w-full rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)] break-words sm:w-auto",
                         "border-[var(--amberBorder)] text-[var(--amber)]"
                       )}
                     >
@@ -856,31 +860,30 @@ export function AgenticEngineeringGuidebook() {
                     </div>
                   </div>
                   <div
-                    className={"mb-3 flex flex-wrap items-center gap-2"}
-                    style={{ marginLeft: 20 }}
+                    className={"mb-3 flex items-center justify-center gap-2 sm:justify-start"}
                   >
                     <div className={"text-lg text-[var(--muted)]"}>↓</div>
                   </div>
-                  <div className={"mb-3 flex flex-wrap items-center gap-2"}>
+                  <div className={"mb-3 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center"}>
                     <div
                       className={
-                        "rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] whitespace-nowrap text-[var(--text)]"
+                        "w-full rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)] break-words sm:w-auto"
                       }
                     >
                       Agent runs CLI → reads crash log
                     </div>
-                    <div className={"text-lg text-[var(--muted)]"}>→</div>
+                    <div className={"hidden text-lg text-[var(--muted)] sm:block"}>→</div>
                     <div
                       className={
-                        "rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] whitespace-nowrap text-[var(--text)]"
+                        "w-full rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)] break-words sm:w-auto"
                       }
                     >
                       Agent fixes backend logic
                     </div>
-                    <div className={"text-lg text-[var(--muted)]"}>→</div>
+                    <div className={"hidden text-lg text-[var(--muted)] sm:block"}>→</div>
                     <div
                       className={cn(
-                        "rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] whitespace-nowrap text-[var(--text)]",
+                        "w-full rounded-lg border border-[var(--border2)] bg-[var(--bg3)] px-4 py-2.5 font-mono text-[13px] text-[var(--text)] break-words sm:w-auto",
                         "border-[var(--cyanBorder)] text-[var(--cyan)]"
                       )}
                     >
@@ -932,17 +935,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 7 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   07
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -979,17 +982,17 @@ export function AgenticEngineeringGuidebook() {
             </div>
 
             {/* STEP 8 */}
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                 >
                   08
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1524,7 +1527,7 @@ export function AgenticEngineeringGuidebook() {
 
           <div
             className={
-              "relative z-1 my-6 overflow-hidden rounded-2xl border border-[var(--purpleBorder)] bg-[var(--bg2)] p-9 before:pointer-events-none before:absolute before:top-[-10px] before:right-5 before:text-[120px] before:text-[var(--purple)] before:opacity-[0.05] before:content-['✦'] dark:bg-[var(--bg2)] [&_code]:rounded [&_code]:bg-[var(--amberDim)] [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:text-[var(--amber)] [&_h3]:mb-4 [&_h3]:text-[22px] [&_h3]:font-bold [&_h3]:text-[var(--purple)] [&_p]:mb-[14px] [&_p]:text-[15px] [&_p]:leading-[1.65] [&_p]:text-[var(--muted2)] [&_strong]:font-semibold [&_strong]:text-[var(--text)]"
+              "relative z-1 my-6 max-w-full overflow-hidden rounded-2xl border border-[var(--purpleBorder)] bg-[var(--bg2)] p-6 sm:p-9 before:pointer-events-none before:absolute before:top-[-10px] before:right-3 before:text-[84px] before:text-[var(--purple)] before:opacity-[0.05] before:content-['✦'] sm:before:right-5 sm:before:text-[120px] dark:bg-[var(--bg2)] [&_code]:rounded [&_code]:bg-[var(--amberDim)] [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:text-[var(--amber)] [&_code]:break-all [&_h3]:mb-4 [&_h3]:text-[22px] [&_h3]:font-bold [&_h3]:text-[var(--purple)] [&_p]:mb-[14px] [&_p]:text-[15px] [&_p]:leading-[1.65] [&_p]:text-[var(--muted2)] [&_strong]:font-semibold [&_strong]:text-[var(--text)]"
             }
           >
             <h3>✦ The soul.md File</h3>
@@ -1552,13 +1555,13 @@ export function AgenticEngineeringGuidebook() {
             </p>
             <ul
               className={
-                "mt-4 flex list-none flex-col gap-2.5 [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_li]:text-sm [&_li]:text-[var(--muted2)]"
+                "mt-4 flex list-none flex-col gap-2.5 [&_li]:flex [&_li]:flex-col [&_li]:items-start [&_li]:gap-2.5 sm:[&_li]:flex-row sm:[&_li]:gap-3 [&_li]:text-sm [&_li]:text-[var(--muted2)]"
               }
             >
               <li>
                 <span
                   className={
-                    "shrink-0 rounded border border-[var(--purpleBorder)] bg-[var(--purpleDim)] px-2 py-0.5 font-mono text-xs whitespace-nowrap text-[var(--purple)]"
+                    "rounded border border-[var(--purpleBorder)] bg-[var(--purpleDim)] px-2 py-0.5 font-mono text-xs text-[var(--purple)]"
                   }
                 >
                   soul.md
@@ -1569,7 +1572,7 @@ export function AgenticEngineeringGuidebook() {
               <li>
                 <span
                   className={
-                    "shrink-0 rounded border border-[var(--purpleBorder)] bg-[var(--purpleDim)] px-2 py-0.5 font-mono text-xs whitespace-nowrap text-[var(--purple)]"
+                    "rounded border border-[var(--purpleBorder)] bg-[var(--purpleDim)] px-2 py-0.5 font-mono text-xs text-[var(--purple)]"
                   }
                 >
                   user.md
@@ -1580,7 +1583,7 @@ export function AgenticEngineeringGuidebook() {
               <li>
                 <span
                   className={
-                    "shrink-0 rounded border border-[var(--purpleBorder)] bg-[var(--purpleDim)] px-2 py-0.5 font-mono text-xs whitespace-nowrap text-[var(--purple)]"
+                    "rounded border border-[var(--purpleBorder)] bg-[var(--purpleDim)] px-2 py-0.5 font-mono text-xs text-[var(--purple)]"
                   }
                 >
                   identity file
@@ -1593,12 +1596,12 @@ export function AgenticEngineeringGuidebook() {
 
           <div
             className={cn(
-              "my-5 flex items-start gap-4 rounded-[10px] p-5 md:p-6",
+              "my-5 flex max-w-full flex-col items-start gap-4 rounded-[10px] p-5 sm:flex-row md:p-6",
               "border border-[var(--redBorder)] bg-[var(--redDim)]"
             )}
           >
             <div className={"mt-px shrink-0 text-xl"}>🔒</div>
-            <div className={"flex-1"}>
+            <div className={"min-w-0 flex-1"}>
               <div className={"mb-1.5 text-sm font-bold"}>
                 Keep soul.md Private
               </div>
@@ -1613,7 +1616,7 @@ export function AgenticEngineeringGuidebook() {
 
           <div
             className={
-              "my-4 rounded-lg border border-l-[3px] border-[var(--border2)] border-l-[var(--cyan)] bg-[var(--bg)] px-5 py-[18px] [&_code]:text-[var(--amber)] [&_p]:m-0 [&_p]:font-mono [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:text-[var(--muted2)] [&_p+P]:mt-2"
+              "my-4 max-w-full rounded-lg border border-l-[3px] border-[var(--border2)] border-l-[var(--cyan)] bg-[var(--bg)] px-4 py-[18px] sm:px-5 [&_code]:text-[var(--amber)] [&_p]:m-0 [&_p]:font-mono [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:text-[var(--muted2)] [&_p]:break-words [&_p+P]:mt-2"
             }
           >
             <span
@@ -1634,7 +1637,7 @@ export function AgenticEngineeringGuidebook() {
 
           <div
             className={
-              "my-4 rounded-lg border border-l-[3px] border-[var(--border2)] border-l-[var(--cyan)] bg-[var(--bg)] px-5 py-[18px] [&_code]:text-[var(--amber)] [&_p]:m-0 [&_p]:font-mono [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:text-[var(--muted2)] [&_p+P]:mt-2"
+              "my-4 max-w-full rounded-lg border border-l-[3px] border-[var(--border2)] border-l-[var(--cyan)] bg-[var(--bg)] px-4 py-[18px] sm:px-5 [&_code]:text-[var(--amber)] [&_p]:m-0 [&_p]:font-mono [&_p]:text-[13px] [&_p]:leading-[1.7] [&_p]:text-[var(--muted2)] [&_p]:break-words [&_p+P]:mt-2"
             }
           >
             <span
@@ -1683,18 +1686,18 @@ export function AgenticEngineeringGuidebook() {
           </p>
 
           <div className={"flex flex-col"}>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R1
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1709,18 +1712,18 @@ export function AgenticEngineeringGuidebook() {
                 </p>
               </div>
             </div>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R2
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1735,18 +1738,18 @@ export function AgenticEngineeringGuidebook() {
                 </p>
               </div>
             </div>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R3
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1762,18 +1765,18 @@ export function AgenticEngineeringGuidebook() {
                 </p>
               </div>
             </div>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R4
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1791,18 +1794,18 @@ export function AgenticEngineeringGuidebook() {
                 </p>
               </div>
             </div>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R5
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1817,18 +1820,18 @@ export function AgenticEngineeringGuidebook() {
                 </p>
               </div>
             </div>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R6
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -1844,18 +1847,18 @@ export function AgenticEngineeringGuidebook() {
                 </p>
               </div>
             </div>
-            <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+            <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
               <div className={"flex flex-col items-center"}>
                 <div
                   className={
-                    "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                    "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                   }
                   style={{ color: "var(--red)" }}
                 >
                   R7
                 </div>
                 <div
-                  className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                  className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                 />
               </div>
               <div
@@ -2374,17 +2377,17 @@ export function AgenticEngineeringGuidebook() {
               hammering the same approach.
             </p>
             <div className={"flex flex-col"} style={{ marginTop: 16 }}>
-              <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+              <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
                 <div className={"flex flex-col items-center"}>
                   <div
                     className={
-                      "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                      "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                     }
                   >
                     1
                   </div>
                   <div
-                    className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                    className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                   />
                 </div>
                 <div
@@ -2402,17 +2405,17 @@ export function AgenticEngineeringGuidebook() {
                   </p>
                 </div>
               </div>
-              <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+              <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
                 <div className={"flex flex-col items-center"}>
                   <div
                     className={
-                      "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                      "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                     }
                   >
                     2
                   </div>
                   <div
-                    className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                    className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                   />
                 </div>
                 <div
@@ -2444,17 +2447,17 @@ export function AgenticEngineeringGuidebook() {
                   </div>
                 </div>
               </div>
-              <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+              <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
                 <div className={"flex flex-col items-center"}>
                   <div
                     className={
-                      "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                      "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                     }
                   >
                     3
                   </div>
                   <div
-                    className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                    className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                   />
                 </div>
                 <div
@@ -2483,17 +2486,17 @@ export function AgenticEngineeringGuidebook() {
                   </div>
                 </div>
               </div>
-              <div className={"grid grid-cols-[56px_1fr] gap-x-6"}>
+              <div className={"grid grid-cols-[40px_1fr] gap-x-4 sm:grid-cols-[56px_1fr] sm:gap-x-6"}>
                 <div className={"flex flex-col items-center"}>
                   <div
                     className={
-                      "z-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-[13px] font-medium text-[var(--cyan)]"
+                      "z-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border2)] bg-[var(--bg3)] font-mono text-xs font-medium text-[var(--cyan)] sm:h-12 sm:w-12 sm:text-[13px]"
                     }
                   >
                     4
                   </div>
                   <div
-                    className={"my-1 min-h-6 w-px flex-1 bg-[var(--border)]"}
+                    className={"my-1 min-h-4 w-px flex-1 bg-[var(--border)] sm:min-h-6"}
                   />
                 </div>
                 <div
