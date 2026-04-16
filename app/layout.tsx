@@ -1,5 +1,3 @@
-/* eslint-disable @next/next/no-page-custom-font */
-
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 

@@ -14,6 +14,7 @@ import {
   SunMedium,
   type LucideIcon,
 } from "lucide-react"
+import Link from "next/link"
 import { useTheme } from "next-themes"
 
 import { cn } from "@/lib/utils"
@@ -91,6 +92,7 @@ const NAV_LINKS = [
   { href: "#projects", label: "Projects" },
   { href: "#skills", label: "Skills" },
   { href: "#experience", label: "Experience" },
+  { href: "/guidebooks", label: "Guidebook" },
 ] as const
 
 const HERO_STATS: HeroStat[] = [
@@ -533,9 +535,9 @@ export function PortfolioPage() {
         <div className={styles.navLogo}>sm.dev</div>
         <div className={styles.navLinks}>
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href}>
+            <Link key={link.href} href={link.href}>
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
         <div className={styles.navRight}>
