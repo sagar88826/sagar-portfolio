@@ -97,13 +97,6 @@ const NAV_LINKS = [
   { href: "/guidebooks", label: "Guidebook" },
 ] as const
 
-const HERO_STATS: HeroStat[] = [
-  { value: 93, suffix: "+", label: "tRPC Procedures" },
-  { value: 400, suffix: "+", label: "Employees Served" },
-  { value: 15, label: "AI Prototype Chains" },
-  { value: 14, label: "DB Tables (SQLite)" },
-]
-
 const MARQUEE_ITEMS = [
   "RAG Pipelines",
   "Text-to-SQL",
@@ -179,6 +172,7 @@ const PROJECTS: Project[] = [
     ],
     tone: "saas",
     label: "Enterprise SaaS",
+    href: "https://tichat.online/login",
   },
   {
     title: "Invoice Intelligence",
@@ -197,6 +191,7 @@ const PROJECTS: Project[] = [
     ],
     tone: "ai",
     label: "AI / LLM",
+    href: "https://rag-client-two.vercel.app/",
   },
   {
     title: "Santra CLI",
@@ -231,7 +226,7 @@ const PROJECTS: Project[] = [
     ],
     tone: "full",
     label: "Full-Stack",
-    href: "https://new-beta-ruby.vercel.app/",
+    href: "https://www.bookcaribbeanrentals.com/",
   },
   {
     title: "Saan Makhana",
@@ -248,6 +243,7 @@ const PROJECTS: Project[] = [
     ],
     tone: "full",
     label: "E-Commerce",
+    href: "https://www.saanfood.com/",
   },
   {
     title: "Startup Social Platform",
@@ -351,7 +347,7 @@ const SKILL_GROUPS: SkillGroup[] = [
 
 const EXPERIENCE: ExperienceItem[] = [
   {
-    company: "Techinterio Private Limited",
+    company: "Code Canva Private Limited",
     role: "Full Stack Engineer",
     location: "Noida, Uttar Pradesh",
     period: "Sep 2023 - Present",
@@ -387,7 +383,7 @@ const EXPERIENCE: ExperienceItem[] = [
     ],
   },
   {
-    company: "Techinterio Private Limited",
+    company: "Code Canva Private Limited",
     role: "Full Stack Developer Intern",
     location: "Noida, Uttar Pradesh",
     period: "Jun 2023 - Aug 2023",
@@ -452,12 +448,6 @@ const CONTACT_LINKS: ContactLink[] = [
     handle: "github.com/sagar88826",
     href: "https://github.com/sagar88826",
     icon: "github",
-  },
-  {
-    label: "Portfolio",
-    handle: "sagarmandal.in",
-    href: "https://sagarmandal.in",
-    icon: "portfolio",
   },
 ]
 
@@ -554,7 +544,9 @@ export function PortfolioPage() {
             className={styles.mobileNavToggle}
             aria-expanded={mobileNavOpen}
             aria-controls="mobile-nav"
-            aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              mobileNavOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             onClick={() => setMobileNavOpen((open) => !open)}
           >
             {mobileNavOpen ? (
@@ -621,15 +613,15 @@ export function PortfolioPage() {
             <div className={styles.heroRoleCode}>
               <span className={styles.codeKeyword}>const</span> role ={" "}
               <span className={styles.codeString}>
-                &quot;Full Stack &amp; AI Engineer&quot;
+                &quot;Full Stack Software Engineer&quot;
               </span>
               <span className={styles.cursor} />
             </div>
 
             <p className={styles.heroDescription}>
-              Full Stack Engineer at Techinterio, building RAG pipelines,
-              Text-to-SQL engines, and enterprise HR SaaS. Based in Noida,
-              India.
+              Served as Full Stack Engineer at Code Canva, building RAG
+              pipelines, Text-to-SQL engines, and enterprise HR SaaS. Based in
+              Noida, India.
             </p>
 
             <div className={styles.heroActions}>
@@ -650,21 +642,6 @@ export function PortfolioPage() {
               >
                 LinkedIn
               </a>
-              <a
-                href="https://sagarmandal.in"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.ghostButton}
-              >
-                Portfolio
-                <ArrowUpRight className={styles.inlineIcon} />
-              </a>
-            </div>
-
-            <div className={styles.heroStats}>
-              {HERO_STATS.map((stat) => (
-                <AnimatedStat key={stat.label} {...stat} />
-              ))}
             </div>
           </div>
 
@@ -1053,7 +1030,7 @@ export function PortfolioPage() {
 
       <footer className={styles.footer}>
         <p>
-          &copy; 2026 <span>Sagar Mandal</span>. Full Stack &amp; AI Engineer.
+          &copy; 2026 <span>Sagar Mandal</span>. Full Stack Engineer.
         </p>
         <p className={styles.footerMeta}>
           Noida, India - <span>+91 8506020984</span>
@@ -1099,75 +1076,6 @@ function ThemeToggle() {
       >
         <SunMedium className={styles.themeIcon} />
       </button>
-    </div>
-  )
-}
-
-function AnimatedStat({ label, value, suffix }: HeroStat) {
-  const ref = React.useRef<HTMLDivElement | null>(null)
-  const [inView, setInView] = React.useState(false)
-  const [displayValue, setDisplayValue] = React.useState(0)
-
-  React.useEffect(() => {
-    const node = ref.current
-
-    if (!node || inView) {
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-
-        if (!entry?.isIntersecting) {
-          return
-        }
-
-        setInView(true)
-        observer.disconnect()
-      },
-      { threshold: 0.6 }
-    )
-
-    observer.observe(node)
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [inView])
-
-  React.useEffect(() => {
-    if (!inView) {
-      return
-    }
-
-    let frameId = 0
-    const startedAt = performance.now()
-    const duration = 1600
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - startedAt) / duration, 1)
-      setDisplayValue(Math.round(progress * value))
-
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(tick)
-      }
-    }
-
-    frameId = window.requestAnimationFrame(tick)
-
-    return () => {
-      window.cancelAnimationFrame(frameId)
-    }
-  }, [inView, value])
-
-  return (
-    <div ref={ref} className={styles.stat}>
-      <div className={styles.statValue}>
-        {displayValue}
-        {suffix ? <span className={styles.statSuffix}>{suffix}</span> : null}
-      </div>
-      <div className={styles.statLabel}>{label}</div>
     </div>
   )
 }

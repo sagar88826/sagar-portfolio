@@ -1,0 +1,326 @@
+# Category 5: Scope, Closures & Execution Context
+
+## 🔭 Scope & Variable Declarations
+
+### Q97. What is scope in JavaScript?
+**A:** Scope is the accessibility of variables, functions, and objects in some particular part of your code during runtime. In other words, scope determines the visibility of variables and other resources in areas of your code.
+
+---
+
+### Q84 & Q85. What is the purpose of the `let` keyword, and how does it differ from `var`?
+**A:** The `let` keyword is used to declare a **block-scoped local variable**, meaning it is only accessible within the nearest enclosing block (`{}`). This is a significant improvement over `var`, which is function-scoped or globally-scoped.
+
+| `var` | `let` |
+| :--- | :--- |
+| Available since the beginning of JavaScript | Introduced in ES6 |
+| Function scope | Block scope |
+| Hoisted and initialized as `undefined` | Hoisted but **not initialized** (Temporal Dead Zone) |
+| Can be re-declared in the same scope | Cannot be re-declared in the same scope |
+
+**Example:**
+```javascript
+function userDetails(username) {
+  if (username) {
+    console.log(salary); // undefined due to hoisting
+    console.log(age); // ReferenceError: Cannot access 'age' before initialization
+    let age = 30;
+    var salary = 10000;
+  }
+  console.log(salary); // 10000 (accessible due to function scope)
+  console.log(age); // Error: age is not defined (due to block scope)
+}
+```
+
+---
+
+### Q88. What is the Temporal Dead Zone (TDZ)?
+**A:** The **Temporal Dead Zone (TDZ)** refers to the period between the start of a block and the point where a variable declared with `let` or `const` is initialized. During this time, the variable exists in scope but **cannot be accessed**, and attempting to do so results in a `ReferenceError`.
+```javascript
+function someMethod() {
+  console.log(counter1); // Output: undefined (due to var hoisting)
+  console.log(counter2); // Throws ReferenceError (TDZ for let)
+  var counter1 = 1;
+  let counter2 = 2;
+}
+```
+
+---
+
+### Q533. What is Lexical Scope?
+**A:** Lexical scope is the ability for a function scope to access variables from the parent scope. The engine looks for variables in its local memory space first, and then in its parent function's memory space.
+```javascript
+function x() {
+  var a = 10;
+  function y() {
+    console.log(a); // will print 10, because of lexical scope
+  }
+  y();
+}
+x();
+```
+
+---
+
+### Q541. What are shadowing and illegal shadowing?
+**A:** 
+- **Shadowing:** Occurs when a variable declared within a certain scope has the same name as a variable in an outer scope. The inner variable "shadows" the outer one.
+```javascript
+let a = 10;
+function func() {
+  let a = 20; // Shadows the outer 'a'
+  console.log(a); // 20
+}
+func();
+console.log(a); // 10
+```
+- **Illegal Shadowing:** A syntax error that happens when you try to declare a block-scoped variable (`let` or `const`) with the same name as a variable declared using `var` in the same or an overlapping scope.
+```javascript
+function test() {
+  var a = 10;
+  let a = 20; // SyntaxError: Identifier 'a' has already been declared
+}
+```
+
+---
+
+### Q282. What is the precedence order between local and global variables?
+**A:** A local variable takes precedence over a global variable with the same name.
+```javascript
+var msg = "Good morning";
+function greeting() {
+  msg = "Good Evening"; // Updates the global variable because no 'let'/'var' is used locally
+  console.log(msg); // Good Evening
+}
+greeting();
+```
+*(Note: If `let msg = "Good Evening"` was used inside, it would shadow the global variable instead of updating it).*
+
+---
+
+### Q357 & Q358. Does JavaScript support namespaces, and how do you declare one?
+**A:** JavaScript doesn’t support namespaces natively, meaning all global declarations pollute the global namespace and can cause name collisions. However, you can simulate namespaces using:
+1. **Object Literal Notation:**
+```javascript
+var namespaceOne = {
+  func1: function() { console.log("First definition"); }
+};
+namespaceOne.func1();
+```
+2. **IIFE (Immediately Invoked Function Expression):** Creates a local scope for all code inside it.
+```javascript
+(function () {
+  function fun1() { console.log("First definition"); }
+  fun1();
+})();
+```
+3. **Block and `let`/`const` declaration (ES6):**
+```javascript
+{
+  let myFunction = function() { console.log("First definition"); }
+  myFunction();
+}
+// myFunction() outside the block throws ReferenceError
+```
+
+---
+
+## 🔒 Closures
+
+### Q26 & Q94. What are closures, and how do they work?
+**A:** A closure is the combination of a function bundled together with its lexical environment. It is an inner function that has access to the outer (enclosing) function’s variables, even after the outer function has finished executing.
+```javascript
+function Welcome(name) {
+  var greetingInfo = function (message) {
+    console.log(message + " " + name);
+  };
+  return greetingInfo;
+}
+var myFunction = Welcome("John");
+myFunction("Welcome "); // Output: Welcome John
+myFunction("Hello Mr."); // Output: Hello Mr. John
+```
+**Use cases:** Data encapsulation (privacy), memoization, event handler factories, and partial application.
+
+---
+
+### Q519. What are the uses of closures?
+**A:** 
+1. **Data Privacy:** Creating private variables/methods (encapsulation).
+2. **Function Factories:** Creating functions with pre-set parameters.
+3. **Callback Functions:** Capturing variables from the outer scope in asynchronous programming (e.g., AJAX, event listeners).
+4. **Memoization:** Caching results of expensive function calls.
+5. **Iterators and Generators:** Managing state across iterations.
+
+---
+
+### Q600. What is the output of the below code?
+```javascript
+let count = 10;
+(function innerFunc() {
+  if (count === 10) {
+    let count = 11;
+    console.log(count);
+  }
+  console.log(count);
+})();
+```
+**A:** `11`, then `10`. 
+The `innerFunc` is a closure that captures the outer `count` (10). However, the `if` block declares a new block-scoped `let count = 11`, which shadows the outer variable. The first `console.log` prints the local `11`. The second `console.log` prints the outer `10` because the inner block-scoped `count` is no longer in scope.
+
+---
+
+### Q618. What is the output of the below code?
+```javascript
+function greeting() {
+  setTimeout(function () {
+    console.log(message);
+  }, 5000);
+  const message = "Hello, Good morning";
+}
+greeting();
+```
+**A:** `Hello, Good morning`. 
+The variable `message` is still treated as part of the closure (since it is used in the inner function), even though it is declared *after* the `setTimeout` call. The `setTimeout` callback is sent to the Web API, and the variable declaration executes within those 5 seconds. When the callback finally runs, it successfully accesses the assigned value.
+
+---
+
+## ⚙️ Execution Context & Hoisting
+
+### Q501 & Q502. What are Global and Function Execution Contexts?
+**A:** 
+- **Global Execution Context (GEC):** The default/first execution context created by the JS engine before any code is executed. All global code (not inside a function/object) runs here. There is only one GEC.
+- **Function Execution Context (FEC):** Created whenever a function is invoked. It evaluates and executes the code within that specific function. Multiple FECs can exist, stacked on top of the GEC.
+
+---
+
+### Q506. What is an Environment Record?
+**A:** According to the ECMAScript specification, an Environment Record is a specification type used to define the association of Identifiers to specific variables and functions, based upon the lexical nesting structure of ECMAScript code. Each time code (like a FunctionDeclaration or BlockStatement) is evaluated, a new Environment Record is created to record the identifier bindings created by that code.
+
+---
+
+### Q520. What are the phases of an execution context?
+**A:** 
+1. **Creation Phase:** The JS engine creates the execution context, sets up the environment, creates the variable object (hoisting), and establishes the scope chain.
+ is executed, variables are assigned values, and functions are called.
+
+---
+
+### Q612. What is the output of the below code?
+```javascript
+var currentCity = "NewYork";
+var changeCurrentCity = function () {
+  console.log("Current City:", currentCity);
+  var currentCity = "Singapore";
+  console.log("Current City:", currentCity);
+};
+changeCurrentCity();
+```
+**A:** `undefined`, then `Singapore`. 
+Due to hoisting, the local `var currentCity` declaration is moved to the top of the function scope and initialized as `undefined`. Therefore, the first `console.log` prints `undefined`. After the assignment, the second `console.log` prints `Singapore`.
+
+---
+
+### Q613. What is the output of the below code in order?
+```javascript
+function second() {
+  var message;
+  console.log(message);
+}
+function first() {
+  var message = "first";
+  second();
+  console.log(message);
+}
+var message = "default";
+first();
+console.log(message);
+```
+**A:** `undefined`, `first`, `default`. 
+Each context (global or functional) has its own variable environment. The call stack resolves variables in a LIFO (Last-In-First-Out) order. `second()` logs its own uninitialized `message` (`undefined`), then `first()` logs its own `message` (`"first"`), and finally the global context logs `"default"`.
+
+---
+
+### Q614. What is the output of the below code?
+```javascript
+var expressionOne = function functionOne() {
+  console.log("functionOne");
+};
+functionOne();
+```
+**A:** `ReferenceError: functionOne is not defined`. 
+The name `functionOne` is only available *inside* the function's own execution context (for recursion, for example). It is not added to the outer (global) scope chain.
+
+---
+
+### Q626. What is the output of the below code?
+```javascript
+printHello();
+printMessage();
+function printHello() {
+  console.log("Hello");
+  function printMessage() {
+    console.log("Good day");
+  }
+}
+```
+**A:** `Hello`, then `ReferenceError: printMessage is not defined`. 
+`printHello` is hoisted to the global scope and executes successfully. However, `printMessage` is hoisted only to the *local scope* of `printHello`. It cannot be accessed from the global scope.
+
+---
+
+### Q610. What is the output of the below code?
+```javascript
+console.log(name);
+console.log(message());
+var name = "John";
+(function message() {
+  console.log("Hello John: Welcome");
+});
+```
+**A:** `undefined`, then `ReferenceError: message is not defined`. 
+`name` is hoisted and prints `undefined`. The IIFE `(function message() {...})` is a function expression, not a declaration, so `message` is not hoisted to the global scope. Attempting to call it results in a ReferenceError.
+
+---
+
+## 📦 Module Pattern
+
+### Q515. What is the module pattern?
+**A:** The module pattern is a design pattern used to wrap a set of variables and functions together in a single scope, returned as an object. Since JavaScript lacks native access specifiers (like `private`/`public`), it uses an **IIFE** to create a closure that protects variables and methods, mimicking class encapsulation.
+```javascript
+const createEmployee = (function () {
+  // Private
+  const name = "John";
+  const department = "Sales";
+  const getEmployeeName = () => name;
+  
+  // Public
+  return {
+    name,
+    department,
+    getName: () => getEmployeeName(),
+  };
+})();
+
+console.log(createEmployee.getName()); // "John"
+console.log(createEmployee.name); // "John" (exposed publicly in return object)
+```
+
+---
+
+### Q615. What is the output of the below code?
+```javascript
+const user = {
+  name: "John",
+  eat() {
+    console.log(this);
+    var eatFruit = function () {
+      console.log(this);
+    };
+    eatFruit();
+  },
+};
+user.eat();
+```
+**A:** `{name: "John", eat: f}`, then `Window {...}` (or global object). 
+The `this` keyword is dynamically scoped. When `user.eat()` is invoked, `this` refers to the `user` object. However, `eatFruit` is a regular function invoked without an explicit context, so its `this` defaults to the global `Window` object (or `undefined` in strict mode). 
+*(Fix: Use an arrow function for `eatFruit`, or `var self = this`, or `eatFruit.bind(this)`).*

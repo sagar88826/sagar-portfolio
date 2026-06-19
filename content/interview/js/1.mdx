@@ -1,0 +1,257 @@
+# Category 1: HTML, CSS & Web Fundamentals
+
+## 📄 HTML & Document Structure
+
+### Q1. Why do we use the `doctype` declaration in HTML?
+**A:** The `<!DOCTYPE html>` declaration tells the browser which version of HTML the document is written in. Without it, browsers fall into "quirks mode" — they emulate old, non-standard rendering behaviour from the IE5/Netscape era. With the HTML5 doctype, browsers use "standards mode," which follows the W3C spec strictly. 
+**Key points:**
+- It is NOT an HTML tag; it's an instruction to the browser's rendering engine.
+- It must be the very first line of the document, before `<html>`.
+- Case-insensitive (`<!DOCTYPE html>`, `<!doctype HTML>` — both valid).
+
+---
+
+### Q2. What is the purpose and use of the `<head>` tag?
+**A:** The `<head>` element is a container for **metadata** — information about the document that is not displayed on the page itself. It typically contains:
+- `<title>`: The browser tab title and SEO page title.
+- `<meta charset="UTF-8">`: Character encoding declaration.
+- `<meta name="viewport">`: Responsive layout configuration.
+- `<link rel="stylesheet">`: External CSS files.
+- `<script>` (deferred): JavaScript files.
+- Open Graph / SEO tags.
+
+The browser reads `<head>` before rendering any `<body>` content — so blocking resources like CSS should go here to prevent a flash of unstyled content (FOUC).
+
+---
+
+### Q3. What is the difference between semantic and non-semantic tags in HTML?
+**A:** 
+| Semantic | Non-Semantic |
+| :--- | :--- |
+| Conveys meaning about its content | Says nothing about its content |
+| `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>` | `<div>`, `<span>` |
+| Improves accessibility (screen readers) | Presentational only |
+| Helps SEO (search engines understand structure) | Invisible to crawlers semantically |
+
+**Example:**
+```html
+<!-- Non-semantic -->
+<div class="nav">...</div>
+<!-- Semantic -->
+<nav>...</nav>
+```
+Both render identically, but `<nav>` tells screen readers and search engines this is navigation content.
+
+---
+
+### Q4. If you create a random custom HTML element (e.g., `<sagar>`), what will its default display value be?
+**A:** `inline`. The HTML spec defines that unknown/custom elements are treated as **anonymous inline elements** by default — the same as `<span>`. To make it behave like a block element you'd write:
+```css
+sagar {
+  display: block;
+}
+```
+This is also the basis for Web Components — you define custom elements (`customElements.define('sagar-card', ...)`) and they start as inline until you style them.
+
+---
+
+### Q5. What are the use cases for meta character sets like UTF-8?
+**A:** `<meta charset="UTF-8">` declares the character encoding for the HTML document.
+**Why UTF-8?**
+- Covers all Unicode characters — every language, emoji, and special symbol.
+- Backward-compatible with ASCII.
+- The default encoding for the web (HTTP/1.1 default).
+
+**What goes wrong without it?**
+- Browsers may guess the encoding incorrectly (mojibake — garbled text like `â€œhello â€`).
+- Certain characters (quotes, dashes, emoji) display as `?` or garbage.
+- Security vulnerability: some multi-byte encodings can be exploited for XSS (UTF-7 attack).
+
+---
+
+## 🎨 CSS Layout & Box Model
+
+### Q6. What is the difference between `inline` and `block` elements?
+**A:**
+| `block` | `inline` |
+| :--- | :--- |
+| Takes full available width | Only as wide as its content |
+| Starts on a new line | Flows within text |
+| Accepts `width`, `height`, `margin`, `padding` fully | Ignores `width`/`height`; vertical margin/padding may overlap |
+| Examples: `<div>`, `<p>`, `<h1>`, `<section>` | Examples: `<span>`, `<a>`, `<strong>`, `<em>` |
+
+---
+
+### Q7. Can you apply padding, margins, height, or width to inline elements?
+**A:** Partially:
+- **Horizontal** `padding` and `margin` — ✅ work fine.
+- **Vertical** `padding` — ✅ visually applies, but does **not** push surrounding lines apart (the element overflows its line box).
+- **Vertical** `margin` — ❌ has no effect on surrounding content.
+- **`width` / `height`** — ❌ ignored on `display: inline` elements.
+
+To apply all box model properties, change the element to `display: inline-block` — it flows inline but respects the full box model.
+
+---
+
+### Q8. What is the display property of images? What are replaced vs. non-replaced inline elements?
+**A:** Images (`<img>`) are `display: inline` by default — BUT they are **replaced elements**.
+- **Replaced inline elements**: The element's content is replaced by an external resource (image, video, iframe). They DO respect `width` and `height`. Examples: `<img>`, `<video>`, `<input>`, `<iframe>`.
+- **Non-replaced inline elements**: Content is part of the document flow (text nodes). They do NOT respect `width`/`height`. Examples: `<span>`, `<a>`, `<strong>`.
+
+This is why `<img width="300">` works even though `<img>` is `display: inline`.
+
+---
+
+### Q9. Can you explain the CSS Box Model?
+**A:** Every element is a rectangular box with four layers (from inside out):
+1. **Content** — where text/images render (`width` × `height`).
+2. **Padding** — transparent space inside the border.
+3. **Border** — the edge of the element.
+4. **Margin** — transparent space outside the border, separating from siblings.
+
+**`box-sizing` values:**
+- `content-box` (default): `width`/`height` = content only. Padding + border add to total size.
+- `border-box`: `width`/`height` includes content + padding + border. Most frameworks use `* { box-sizing: border-box }`.
+
+---
+
+### Q10. What are CSS Grid and Flexbox, and what is the difference between them?
+**A:**
+| Flexbox | Grid |
+| :--- | :--- |
+| One-dimensional (row OR column) | Two-dimensional (rows AND columns) |
+| Content-first (sizes based on content) | Layout-first (define tracks, place items) |
+| Great for nav bars, card rows, centering | Great for full-page layouts, complex grids |
+| `display: flex` | `display: grid` |
+
+**Rule of thumb:** Use Flexbox for components (a button group, a navbar), use Grid for page layouts (a dashboard with sidebar, header, main content). They are often combined: Grid for the page shell, Flexbox inside each grid cell.
+
+---
+
+### Q13. What is the difference between CSS position values: `relative`, `absolute`, `fixed`, and `static`?
+**A:**
+| Value | Reference point | Stays in document flow? |
+| :--- | :--- | :--- |
+| `static` | Normal flow (default) | Yes |
+| `relative` | Its own normal position | Yes (space reserved) |
+| `absolute` | Nearest positioned ancestor | No |
+| `fixed` | Viewport | No |
+| `sticky` | Normal flow → viewport on scroll | Yes (until threshold) |
+
+- `relative`: offset from where it would normally be — useful as a positioning parent.
+- `absolute`: ripped from flow, positioned relative to nearest `position: relative/absolute/fixed` ancestor.
+- `fixed`: always relative to the viewport — stays on screen during scroll (navbars, modals).
+
+---
+
+### Q14. What is the difference between `display: none` and `visibility: hidden`?
+**A:**
+| `display: none` | `visibility: hidden` |
+| :--- | :--- |
+| Element removed from layout | Element still occupies space |
+| No space reserved | Space is preserved (invisible "hole") |
+| Not accessible to screen readers | Still in accessibility tree |
+| Children also hidden | Children can be `visibility: visible` |
+| Triggers reflow when toggled | Only triggers repaint |
+
+Use `display: none` to truly hide and remove. Use `visibility: hidden` when you want to maintain layout but hide content temporarily.
+
+---
+
+### Q15. What is `z-index` and why is it used?
+**A:** `z-index` controls the stacking order of **positioned** elements (anything with `position` other than `static`) along the z-axis (depth). Higher values appear in front.
+**Key rules:**
+- Only works on positioned elements.
+- Creates a **stacking context** when combined with certain properties (`opacity < 1`, `transform`, `filter`, `will-change`).
+- Stacking contexts are isolated — a child z-index is relative to its parent stacking context, not the root.
+
+**Common pitfall:** Setting `z-index: 9999` doesn't guarantee being on top if the element is inside a stacking context with a lower z-index than a sibling context.
+
+---
+
+### Q16. Why and when do we use `em` in CSS?
+**A:** `em` is relative to the **font size of the current element** (or the parent if set on the element itself).
+```css
+.parent { font-size: 16px; }
+.child { font-size: 1.5em; } /* 24px */
+.child { padding: 1em; } /* 24px (relative to child's own font-size) */
+```
+**When to use:** Component-relative spacing (buttons, cards) — padding/margin scales with font size.
+**`rem` vs `em`:** `rem` is always relative to the root (`<html>`) font size — predictable, no compounding. Prefer `rem` for global spacing, `em` for component-internal scaling.
+
+---
+
+## ⚡ CSS Performance & Rendering
+
+### Q11. What is critical CSS?
+**A:** Critical CSS is the **minimal set of CSS rules needed to render the above-the-fold content** of a page. It is inlined in the `<head>` in a `<style>` tag so the browser can paint the visible page immediately — without waiting for external CSS files to download.
+**Workflow:**
+1. Extract CSS for viewport-visible elements using tools like `penthouse` or `critical`.
+2. Inline it in `<head>`.
+3. Load the full stylesheet asynchronously: `<link rel="stylesheet" media="print" onload="this.media='all'">`.
+**Why it matters:** Render-blocking external CSS delays First Contentful Paint (FCP). Critical CSS removes that bottleneck.
+
+---
+
+### Q12. How do you handle making images responsive?
+**A:** Several approaches:
+```css
+/* 1. Fluid image — never exceeds container */
+img { max-width: 100%; height: auto; }
+
+/* 2. object-fit for fixed-size containers */
+img { width: 100%; height: 200px; object-fit: cover; }
+```
+```html
+<!-- 3. srcset for resolution switching -->
+<img src="img-800.jpg" srcset="img-400.jpg 400w, img-800.jpg 800w, img-1600.jpg 1600w" sizes="(max-width: 600px) 100vw, 50vw" alt="..." />
+
+<!-- 4. <picture> for art direction -->
+<picture>
+  <source media="(max-width: 600px)" srcset="mobile.jpg" />
+  <img src="desktop.jpg" alt="..." />
+</picture>
+```
+
+---
+
+### Q17. What are reflow and repaint in a browser?
+**A:**
+- **Reflow (Layout)**: The browser recalculates the geometry (position, size) of all or part of the DOM. Expensive — triggers a cascade through all affected descendants. Caused by: changing `width`, `height`, `margin`, `padding`, `font-size`, DOM insertions/deletions, `display` toggle.
+- **Repaint**: The browser redraws pixels without recalculating layout. Cheaper. Caused by: changing `color`, `background-color`, `border-color`, `visibility`.
+- **Composite-only** changes (no reflow or repaint): `transform`, `opacity` — handled on the GPU compositing thread. Best for animations.
+
+**Optimization:** Batch DOM reads/writes, use CSS `transform` for animations, avoid reading layout properties (`.offsetWidth`) inside animation loops.
+
+---
+
+### Q18. How does CSS specificity work?
+**A:** Specificity determines which rule wins when multiple rules match the same element. It's scored as `(a, b, c, d)`:
+| Selector | Weight |
+| :--- | :--- |
+| Inline style (`style="..."`) | `1,0,0,0` |
+| ID (`#id`) | `0,1,0,0` |
+| Class (`.class`), attribute (`[attr]`), pseudo-class (`:hover`) | `0,0,1,0` |
+| Element (`div`), pseudo-element (`::before`) | `0,0,0,1` |
+| `!important` | Overrides all (use sparingly) |
+
+Higher specificity always wins regardless of source order. If specificity is equal, the last declared rule wins.
+
+---
+
+### Q46. What is the Critical Rendering Path, and how does it affect script/style placement?
+**A:** The **Critical Rendering Path** (CRP) is the sequence of steps the browser takes to convert HTML, CSS, and JS into pixels:
+```text
+HTML → DOM
+CSS  → CSSOM
+DOM + CSSOM → Render Tree → Layout → Paint → Composite
+```
+**Rules that come from understanding the CRP:**
+1. **CSS blocks rendering** — The browser won't paint until CSSOM is built. Put `<link rel="stylesheet">` in `<head>` so CSS loads early.
+2. **JavaScript blocks HTML parsing** (by default) — A `<script>` without `defer`/`async` causes the parser to pause, download, and execute JS before continuing. This is why scripts used to go at the end of `<body>`.
+3. **JS also blocks CSSOM** — JS can query styles, so the browser also waits for CSSOM before executing synchronous JS. This means slow CSS delays JS too.
+
+**Best practices from CRP:**
+- CSS in `<head>`, JS with `defer` in `<head>`.
+- Inline critical CSS for above-the-fold content.
+- Minimize render-blocking resources.

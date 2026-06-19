@@ -1,0 +1,210 @@
+---
+title: "DOM, Browser APIs & Web Storage"
+description: "Deep dive into DOM manipulation, Event Flow, Browser Object Model (BOM), Web Storage (Cookies, LocalStorage, SessionStorage), and advanced browser APIs like Service Workers, IndexedDB, and PostMessage."
+icon: "🌐"
+track: "javascript"
+category: 7
+---
+
+## 1. DOM Manipulation & Selection
+
+### Q143. What is the difference between `window` and `document`?
+**A:** 
+| Window | Document |
+| --- | --- |
+| It is the root level element in any web page. | It is the direct child of the window object. This is also known as Document Object Model (DOM). |
+| By default, the window object is available implicitly in the page. | You can access it via `window.document` or `document`. |
+| It has methods like `alert()`, `confirm()` and properties like `document`, `location`. | It provides methods like `getElementById`, `getElementsByTagName`, `createElement`, etc. |
+
+### Q362. What are the different methods to find HTML elements in DOM?
+**A:** If you want to access any element in an HTML page, you need to start with accessing the `document` object. Later you can use any of the below methods:
+1. `document.getElementById(id)`: Finds an element by Id.
+2. `document.getElementsByTagName(name)`: Finds elements by tag name (returns a NodeList).
+3. `document.getElementsByClassName(name)`: Finds elements by class name (returns a NodeList).
+4. `document.querySelector(cssSelector)`: Finds the first element matching the CSS selector.
+5. `document.querySelectorAll(cssSelector)`: Finds all elements matching the CSS selector (returns a NodeList).
+
+### Q161. What is the difference between an attribute and a property?
+**A:** Attributes are defined on the HTML markup, whereas properties are defined on the DOM. 
+For example, `<input type="text" value="Name:">` has `type` and `value` as attributes. When a user types into the input, `input.value` (property) updates to reflect the current text, but `input.getAttribute("value")` may still return the initial HTML attribute value unless explicitly updated.
+
+---
+
+## 2. Event Flow & Delegation
+
+### Q152. What is an event flow?
+**A:** Event flow refers to the order in which events are handled in the browser when a user interacts with elements. There are three phases:
+1. **Event Capturing (Top to Bottom):** The event starts from the window/document and moves down the DOM tree toward the target element.
+2. **Target Phase:** The event reaches the target element (the element that was actually interacted with).
+3. **Event Bubbling (Bottom to Top):** The event bubbles back up from the target element to its ancestors, all the way to the global window object.
+
+### Q153. What is event capturing?
+**A:** Event capturing is a phase where an event is first intercepted by the outermost ancestor element, then travels downward through the DOM hierarchy until it reaches the target. To handle events during the capturing phase, pass `true` as the third argument to `addEventListener`:
+```javascript
+parent.addEventListener("click", function () {
+  console.log("Parent (capturing)");
+}, true); // `true` enables capturing
+```
+
+### Q154. What is event bubbling?
+**A:** Event bubbling is a type of event propagation where an event first triggers on the innermost target element, and then bubbles up through its ancestors in the DOM hierarchy. By default, event listeners in JavaScript are triggered during the bubbling phase.
+```javascript
+child.addEventListener("click", function () {
+  console.log("Child (bubbling)");
+}); // Runs after parent if parent is also capturing, or before parent if parent is bubbling.
+```
+
+### Q169. What is the use of `preventDefault` method?
+**A:** The `preventDefault()` method cancels the event if it is cancelable, meaning that the default action or behavior belonging to the event will not occur (e.g., preventing form submission or preventing a hyperlink from navigating).
+```javascript
+document.getElementById("link").addEventListener("click", function (event) {
+  event.preventDefault();
+});
+```
+
+### Q170. What is the use of `stopPropagation` method?
+**A:** The `stopPropagation` method is used to stop the event from bubbling up the event chain.
+```javascript
+function firstFunc(event) {
+  alert("DIV 1");
+  event.stopPropagation(); // Prevents the click from reaching parent DIV 2
+}
+```
+
+### Q176. What is event delegation?
+**A:** Event delegation is a technique where you delegate a parent element as the listener for all events that happen inside it, rather than attaching listeners to each child individually.
+```javascript
+var form = document.querySelector("#registration-form");
+form.addEventListener("input", function (event) {
+  console.log(event.target); // Log the specific field that was changed
+}, false);
+```
+**Benefits:** Uses less memory and works seamlessly for dynamically added elements.
+
+---
+
+## 3. Browser Object Model (BOM) & History
+
+### Q172. What is BOM?
+**A:** The Browser Object Model (BOM) allows JavaScript to "talk to" the browser. It consists of the objects `navigator`, `history`, `screen`, `location`, and `document`, which are children of the `window` object. The BOM is not strictly standardized and can vary slightly across different browsers.
+
+### Q144. How do you access history in JavaScript?
+**A:** The `window.history` object contains the browser's history. You can load previous and next URLs using `back()` and `forward()` methods.
+```javascript
+function goBack() { window.history.back(); }
+function goForward() { window.history.forward(); }
+```
+
+### Q351. How do I modify the URL without reloading the page?
+**A:** HTML5 introduced the `history.pushState()` and `history.replaceState()` methods, which allow you to add and modify history entries without reloading. This is the mechanism used by routing libraries in React and Angular for Single Page Applications (SPAs).
+```javascript
+window.history.pushState("page2", "Title", "/page2.html");
+```
+
+### Q354. How to get the value from GET parameters?
+**A:** The `new URL()` object accepts a URL string, and its `searchParams` property can be used to access GET parameters.
+```javascript
+let urlString = "http://www.some-domain.com/about.html?x=1&y=2&z=3";
+let url = new URL(urlString);
+let parameterZ = url.searchParams.get("z");
+console.log(parameterZ); // 3
+```
+
+---
+
+## 4. Web Storage (Cookies, LocalStorage, SessionStorage)
+
+### Q102. What is web storage?
+**A:** Web storage is an API that provides a mechanism for browsers to store key/value pairs locally, much more intuitively than using cookies. It provides two mechanisms:
+1. **Local storage:** Stores data for the current origin with no expiration date.
+2. **Session storage:** Stores data for one session; data is lost when the browser tab is closed.
+
+### Q108. What are the differences between Cookie, Local Storage, and Session Storage?
+**A:**
+| Feature | Cookie | Local Storage | Session Storage |
+| --- | --- | --- | --- |
+| **Access** | Client-side & Server-side | Client-side only | Client-side only |
+| **Expiry** | Manually configured | Forever until deleted | Until tab is closed |
+| **Max Size** | 4KB | 5 MB | 5 MB |
+| **Sent with requests?** | Yes | No | No |
+
+### Q104. What is a Cookie?
+**A:** A cookie is a piece of data stored on your computer to be accessed by your browser, saved as key/value pairs.
+```javascript
+document.cookie = "username=John; expires=Sat, 8 Jun 2019 12:00:00 UTC; path=/";
+```
+
+### Q110 & Q111. How do you access and manipulate Web Storage?
+**A:** The `Window` object implements `localStorage` and `sessionStorage` properties.
+```javascript
+// Save data
+localStorage.setItem("logo", "value");
+sessionStorage.setItem("key", "value");
+
+// Get saved data
+let data = localStorage.getItem("logo");
+
+// Remove saved data
+sessionStorage.removeItem("key");
+
+// Remove all saved data
+sessionStorage.clear();
+```
+
+### Q112. What is a storage event and its event handler?
+**A:** The `StorageEvent` fires when a storage area has been changed in the context of *another* document (e.g., another tab). 
+```javascript
+window.onstorage = function (e) {
+  console.log("The " + e.key + " key has been changed from " + e.oldValue + " to " + e.newValue + ".");
+};
+```
+
+---
+
+## 5. Advanced Browser APIs
+
+### Q98. What is a Service Worker?
+**A:** A Service Worker is a script that runs in the background, separate from a web page, providing features that don't need a web page or user interaction. Major features include rich offline experiences, periodic background syncs, push notifications, and intercepting/handling network requests.
+
+### Q99. How do you manipulate DOM using a Service Worker?
+**A:** A Service Worker **cannot** access the DOM directly. However, it can communicate with the pages it controls by responding to messages sent via the `postMessage` interface, and those pages can then manipulate the DOM.
+
+### Q101. What is IndexedDB?
+**A:** IndexedDB is a low-level API for client-side storage of larger amounts of structured data, including files/blobs. This API uses indexes to enable high-performance searches of this data.
+
+### Q103 & Q392-394. What is `postMessage` and is it secure?
+**A:** `postMessage` is a method that enables cross-origin communication between Window objects (e.g., between a page and an iframe). 
+- **Security:** It is secure *only if* the programmer validates the `origin` of the arriving message. 
+- **Risk:** Using `"*"` as the target origin allows any origin to receive the message, which can lead to XSS vulnerabilities if the target window has been navigated to a malicious site.
+- **Best Practice:** Always validate `message.origin` on the receiver's end:
+```javascript
+window.addEventListener("message", function(message) {
+  if (message.origin === "http://www.some-sender.com") {
+    console.log('Valid sender:', message.data);
+  }
+});
+```
+
+### Q453. What is the Web Speech API?
+**A:** The Web Speech API enables modern browsers to recognize and synthesize speech. It has two main parts:
+1. **SpeechRecognition (Speech-to-Text):** Recognizes voice context from audio input.
+2. **SpeechSynthesis (Text-to-Speech):** Converts text into spoken voice output.
+```javascript
+if ("speechSynthesis" in window) {
+  var speech = new SpeechSynthesisUtterance("Hello World!");
+  speech.lang = "en-US";
+  window.speechSynthesis.speak(speech);
+}
+```
+
+### Q534. How to detect system dark mode in JavaScript?
+**A:** The combination of `Window.matchMedia()` utility method along with the CSS media query `prefers-color-scheme` is used to check if the user has selected a dark color scheme in their OS settings.
+```javascript
+const hasDarkColorScheme = () =>
+  window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+// Watch for changes
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+  const theme = event.matches ? "dark" : "light";
+});
+```

@@ -1,0 +1,302 @@
+# Category 4: Objects, Arrays & Data Structures
+
+## 🏗️ Object Creation & Prototypal Inheritance
+
+### Q38. What is prototypical inheritance?
+**A:** JavaScript objects have an internal `[[Prototype]]` link to another object. When you access a property, JS walks this chain until it finds the property or reaches `null`.
+```javascript
+function Animal(name) { this.name = name; }
+Animal.prototype.speak = function () { return `${this.name} speaks`; };
+const dog = new Animal("Rex");
+dog.speak(); // "Rex speaks" — found on Animal.prototype
+```
+ES6 `class` syntax is syntactic sugar over this same prototype-based mechanism. `Object.create(proto)` creates a new object with `proto` as its `[[Prototype]]`.
+
+---
+
+### Q67. What are the possible ways to create objects in JavaScript?
+**A:** 
+1. **Object literal:** `const obj = {}` (Most common, easiest).
+2. **Object constructor:** `const obj = new Object()` (Not recommended).
+3. **Object.create():** `const obj = Object.create(proto)` (Useful for prototypal inheritance).
+4. **Function constructor:** `function Person() {}; const p = new Person();`
+5. **ES6 Class syntax:** `class Person {}; const p = new Person();`
+6. **Singleton pattern:** Using closures or ES6 modules to ensure only one instance exists.
+
+---
+
+### Q68. What is a prototype chain?
+**A:** The prototype chain is JavaScript’s inheritance model. When you try to access a property on an object, JS first looks on the object itself. If not found, it looks up the object's internal `[[Prototype]]` reference (via `Object.getPrototypeOf(obj)` or `__proto__`) and continues searching up the chain until it finds the property or reaches `null`.
+
+---
+
+### Q321. What is an object initializer?
+**A:** An object initializer (or literal notation) is a comma-delimited list of zero or more pairs of property names and associated values, enclosed in curly braces `{}`. 
+```javascript
+var initObject = { a: "John", b: 50, c: {} }
+```
+
+---
+
+### Q322 & Q323. What is a constructor method, and can you have more than one?
+**A:** The `constructor` method is a special method for creating and initializing an object created within a class. If you do not specify one, a default constructor is used. You **cannot** write a constructor more than once in a class; doing so throws a `SyntaxError: A class may only have one constructor`.
+
+---
+
+### Q324. How do you call the constructor of a parent class?
+**A:** Use the `super()` keyword. It must be called before using the `this` reference in a subclass constructor, otherwise it causes a reference error.
+```javascript
+class Square extends Rectangle {
+  constructor(length) {
+    super(length, length); // Calls parent constructor
+    this.name = "Square";
+  }
+}
+```
+
+---
+
+### Q325 & Q326. How do you get the prototype of an object? What if you pass a string?
+**A:** Use `Object.getPrototypeOf(obj)`. In ES5, passing a non-object (like a string) throws a `TypeError`. In ES2015+, the parameter is coerced to an Object, so `Object.getPrototypeOf("James")` returns `String.prototype`.
+
+---
+
+### Q327. How do you set the prototype of one object to another?
+**A:** Use `Object.setPrototypeOf(obj, prototype)`. For example: `Object.setPrototypeOf(Square.prototype, Rectangle.prototype)`.
+
+---
+
+### Q350. How do you extend classes?
+**A:** Use the `extends` keyword in class declarations/expressions to create a class that is a child of another class (subclassing).
+
+---
+
+### Q408. Do all objects have prototypes?
+**A:** No. There are two exceptions:
+1. **`Object.prototype`** itself — its prototype is `null`.
+2. **Objects created with `Object.create(null)`** — deliberately created with no prototype, so they don't inherit from `Object.prototype`.
+
+---
+
+### Q488. How do you define instance and non-instance properties?
+**A:** Instance properties must be defined inside class methods (usually the `constructor` via `this.name = name`). Static (class) and prototype data properties must be defined outside the ClassBody declaration (e.g., `Person.staticAge = 30`).
+
+---
+
+## 🔍 Object Inspection & Iteration
+
+### Q192. How do you check if a key exists in an object?
+**A:** 
+1. **`in` operator:** `"key" in obj` (checks own and inherited properties).
+2. **`hasOwnProperty`:** `obj.hasOwnProperty("key")` (checks only own properties).
+3. **Undefined comparison:** `obj.key !== undefined` (can be risky if the key exists but its value is actually `undefined`).
+
+---
+
+### Q193. How do you loop through or enumerate a JavaScript object?
+**A:** Use a `for...in` loop. To ensure you only iterate over the object's own properties (not inherited ones), combine it with `hasOwnProperty`:
+```javascript
+for (var key in object) {
+  if (object.hasOwnProperty(key)) {
+    console.log(key + " -> " + object[key]);
+  }
+}
+```
+
+---
+
+### Q194. How do you test for an empty object?
+**A:** 
+- **ES6+:** `Object.keys(obj).length === 0 && obj.constructor === Object`
+- **Pre-ES6:** Loop with `for...in` and `hasOwnProperty`, returning `false` if any property is found.
+
+---
+
+### Q266, Q267 & Q268. How do you get keys, values, and entries of an object?
+**A:** 
+- `Object.keys(obj)`: Returns an array of the object's own enumerable string-keyed property names.
+- `Object.values(obj)`: Returns an array of the object's own enumerable property values.
+- `Object.entries(obj)`: Returns an array of `[key, value]` pairs.
+
+---
+
+### Q347, Q348 & Q349. How do you get all properties and their descriptors?
+**A:** 
+- `Object.getOwnPropertyNames(obj)`: Returns an array of *all* properties (enumerable or not) found directly on the object.
+- `Object.getOwnPropertyDescriptors(obj)`: Returns all own property descriptors.
+- A **property descriptor** has attributes: `value`, `writable`, `configurable`, `enumerable`, `get`, and `set`.
+
+---
+
+## 🛡️ Object Immutability & Property Control
+
+### Q245, Q246 & Q247. What is the `freeze` method and why use it?
+**A:** `Object.freeze(obj)` makes an object immutable. It prevents adding new properties, removing existing ones, or changing their enumerability, configurability, or writability. It acts like the `final` keyword in other languages, protecting API elements from unintended modification. *Note: Freezing is shallow; nested objects can still be mutated.*
+
+---
+
+### Q256 & Q265. How do you determine if an object is frozen or sealed?
+**A:** Use `Object.isFrozen(obj)` or `Object.isSealed(obj)`. 
+- **Frozen:** Not extensible, all properties non-configurable, and all data properties non-writable.
+- **Sealed:** Not extensible, and all properties non-configurable (but values can still be changed if writable).
+
+---
+
+### Q259 & Q260. How do you copy properties from one object to another?
+**A:** Use `Object.assign(target, ...sources)`. It copies values and properties from source objects to a target object and returns the target. Commonly used for cloning or merging objects.
+
+---
+
+### Q262, Q263 & Q264. What is the `seal` method and how does it differ from `freeze`?
+**A:** `Object.seal(obj)` prevents new properties from being added and marks all existing properties as non-configurable. However, **values of present properties can still be changed** if they are writable. `freeze` goes a step further and makes them non-writable too.
+
+---
+
+### Q328, Q329 & Q330. How do you check or prevent an object from being extended?
+**A:** 
+- Check: `Object.isExtensible(obj)`
+- Prevent: `Object.preventExtensions(obj)` stops new properties from being added. 
+- *Note:* `Object.seal()` and `Object.freeze()` also make objects non-extensible.
+
+---
+
+### Q331. How do you define multiple properties on an object?
+**A:** Use `Object.defineProperties(obj, descriptors)`, which allows defining or modifying multiple properties directly on an object with specific descriptor configurations (e.g., `writable: false`).
+
+---
+
+### Q543. What is `structuredClone` and how is it used for deep copying?
+**A:** `structuredClone(value)` is a modern built-in method to create a **deep copy** of a value. It safely clones nested objects, arrays, Maps, Sets, Dates, and even circular references without sharing references to the original value, preventing accidental mutations.
+
+---
+
+### Q544. What is the difference between `const` and `Object.freeze`?
+**A:** 
+- `const` applies to **variable bindings**. It prevents reassignment of the variable identifier, but the contents of an object assigned to it can still be mutated.
+- `Object.freeze()` applies to **object values**. It makes the object's properties immutable, but the variable holding it can be reassigned (unless also declared with `const`).
+
+---
+
+## 🗄️ Advanced Data Structures (Map, Set, WeakMap, WeakSet, Proxy)
+
+### Q74. How do you compare Object and Map?
+**A:** 
+| Feature | Object | Map |
+| :--- | :--- | |
+| **Key Types** | Strings and Symbols only | Any value (objects, functions, primitives) |
+| **Key Order** | Not strictly guaranteed | Ordered by insertion |
+| **Size** | `Object.keys(obj).length` | `.size` property |
+| **Iteration** | `Object.keys()`, `Object.entries()` | Directly iterable (`for...of`, `.keys()`) |
+| **Performance** | Less efficient for frequent additions/removals | Optimized for frequent additions/deletions |
+
+---
+
+### Q261. What is a proxy object?
+**A:** A `Proxy` defines custom behavior for fundamental operations (property lookup, assignment, enumeration, function invocation). It takes a `target` object and a `handler` object with traps (e.g., `get`, `set`). Used for logging, validation, data binding (e.g., Vue 3 reactivity), and access control.
+
+---
+
+### Q270, Q271 & Q272. What is a WeakSet?
+**A:** A `WeakSet` stores a collection of weakly held objects. 
+- **Differences from Set:** References are weak (objects can be garbage collected if no other reference exists), it can only store objects (not primitives), it has no `.size` property, and it is not iterable.
+- **Methods:** `add(value)`, `delete(value)`, `has(value)`.
+
+---
+
+### Q273, Q274 & Q275. What is a WeakMap?
+**A:** A `WeakMap` is a collection of key/value pairs where the **keys are weakly referenced objects**. 
+- **Differences from Map:** Keys must be objects, references are weak (allowing garbage collection), no `.size` property, not iterable.
+- **Methods:** `set(key, value)`, `get(key)`, `has(key)`, `delete(key)`.
+
+---
+
+## 📦 Arrays & Array Manipulation
+
+### Q71, Q72 & Q73. What is the difference between `slice` and `splice`?
+**A:** 
+- **`slice(start, end)`:** Extracts a section of an array and returns a **new array**. It does **not** mutate the original array.
+- **`splice(start, deleteCount, item1, ...)`:** Adds, removes, or replaces elements. It **mutates the original array** in place and returns an array of the removed elements.
+
+---
+
+### Q353. How do you compare scalar arrays?
+**A:** You cannot use `==` or `===` to compare array contents (it compares references). Instead, check length and use `.every()`:
+```javascript
+const isEqual = arr1.length === arr2.length && arr1.every((value, index) => value === arr2[index]);
+```
+
+---
+
+### Q411. How do you combine two or more arrays?
+**A:** Use the `concat()` method (e.g., `arr1.concat(arr2)`), or the modern spread operator: `[...arr1, ...arr2]`.
+
+---
+
+### Q435. What is the easiest way to convert an array to an object?
+**A:** Use the spread operator: `const obj = { ...array }`. This creates an object where the array indices become the object keys (e.g., `{ 0: "a", 1: "b" }`).
+
+---
+
+### Q445. How do you flatten multi-dimensional arrays?
+**A:** 
+- **Modern:** `arr.flat(depth)` or `arr.flat(Infinity)` for deeply nested arrays.
+- **Legacy:** `[].concat(...arr)` for 2D arrays, or a recursive function for deeper nesting.
+
+---
+
+## 🧠 Deep vs Shallow Copy & References
+
+### Q33 & Q412. What is the difference between a shallow copy and a deep copy?
+**A:** 
+- **Shallow copy:** Copies top-level properties. Nested objects/arrays still share the same memory reference (e.g., `{ ...obj }` or `Object.assign()`).
+- **Deep copy:** Recursively copies all levels, creating completely independent objects (e.g., `structuredClone(obj)` or `JSON.parse(JSON.stringify(obj))`).
+
+---
+
+### Q617. What is the output of comparing two identical objects?
+**A:** `false`. In JavaScript, objects are compared by **reference** (memory address), not by value. Even if two objects have the exact same content, they occupy different memory blocks, so `user1 === user2` is `false`.
+
+---
+
+## ⚙️ V8 Engine Optimizations
+
+### Q530. What are hidden classes?
+**A:** Because JS is dynamic, adding properties at runtime can cause slow dictionary lookups. The V8 engine optimizes this by creating **hidden classes** behind the scenes. When objects are created with the same property assignment order, they share the same hidden class, allowing V8 to use fast **Inline Caching** instead of slow dictionary lookups.
+
+---
+
+### Q531. What is inline caching?
+**A:** Inline caching is a V8 optimization based on the observation that repeated calls to the same function tend to occur on the same type of objects. V8 stores a cache of the object's "shape" (hidden class). On subsequent calls, it bypasses the hidden class lookup and directly accesses the property via a cached memory offset, significantly increasing execution speed.
+
+---
+
+## 🔀 Miscellaneous Core Concepts (Mapped to this Category)
+
+### Q34. What is the difference between `map` and `reduce`?
+**A:** `map` transforms each element and returns a new array of the same length. `reduce` accumulates all elements into a single output value of any type (number, object, array, etc.).
+
+---
+
+### Q69. What is the difference between `call`, `apply`, and `bind`?
+**A:** All three control the `this` context of a function.
+- **`call`:** Invokes immediately, arguments passed as a comma-separated list.
+- **`apply`:** Invokes immediately, arguments passed as an array.
+- **`bind`:** Does **not** invoke immediately. Returns a new function with the `this` context permanently bound, to be called later.
+
+---
+
+### Q75. What is the difference between `==` and `===`?
+**A:** `==` (loose equality) performs type coercion before comparing values. `===` (strict equality) compares both value and type without any coercion.
+
+---
+
+### Q257 & Q258. What is the purpose of `Object.is()`?
+**A:** `Object.is()` determines if two values are the same. It is similar to `===` but handles two edge cases correctly: `Object.is(NaN, NaN)` is `true`, and `Object.is(-0, +0)` is `false`.
+
+---
+
+### Q466. How do you detect primitive or non-primitive value types?
+**A:** Use `Object(val) !== val`. If the value is primitive, the `Object` constructor creates a new wrapper object, so the strict inequality is `true`. If it's already a non-primitive (object), `Object(val)` returns the same reference, making it `false`.
+```javascript
+function isPrimitive(val) { return Object(val) !== val; }
+```

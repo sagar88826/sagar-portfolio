@@ -1,0 +1,268 @@
+---
+title: "Node.js Interview Questions"
+description: "Node.js internals, event loop, streams, modules, databases, backend patterns, and scalability."
+icon: "🟩"
+track: "nodejs"
+sections:
+  - "Node.js, Databases & Backend"
+  - "Web Storage & Architecture"
+  - "Node.js Follow-up Questions"
+---
+
+## 19. Node.js, Databases & Backend
+
+**Q227. What is the difference between `process.nextTick`, `setImmediate`, and `setTimeout`?**
+
+**A:** All three schedule async callbacks, but at different phases of the Node.js event loop:
+
+```
+sync code → process.nextTick queue → Promise microtasks
+→ timers (setTimeout/setInterval)
+→ I/O callbacks
+→ setImmediate (check phase)
+→ close callbacks
+```
+
+- **`process.nextTick`**: Runs before the next event loop iteration — after current sync code but before any I/O or timers. Highest priority. Can starve the event loop if called recursively.
+- **`Promise.resolve().then`**: Microtask queue — same phase as `nextTick` but lower priority.
+- **`setImmediate`**: Runs in the "check" phase — after I/O events. Always after I/O callbacks.
+- **`setTimeout(fn, 0)`**: Timers phase — at least 0ms delay, but order vs `setImmediate` is non-deterministic outside I/O callbacks.
+
+---
+
+**Q228. How is the event loop in Node.js different from the browser?**
+
+**A:**
+
+| Browser                         | Node.js                                           |
+| ------------------------------- | ------------------------------------------------- |
+| Web APIs (DOM, fetch, timers)   | libuv (C++ thread pool for I/O)                   |
+| `requestAnimationFrame`         | No equivalent                                     |
+| Single macrotask queue          | Multiple phases (timers, I/O, poll, check, close) |
+| `setImmediate` in some browsers | `setImmediate` official API                       |
+| `process.nextTick` unavailable  | `process.nextTick` highest priority               |
+
+Node.js uses **libuv** for async I/O — file system, networking, DNS operations run on a thread pool (default 4 threads). The event loop phases in Node.js are more explicit and granular than the browser's.
+
+---
+
+**Q229. What happens if you call `require()` multiple times for the same module?**
+
+**A:** Node.js caches modules after the first `require`. Subsequent calls return the **cached exports object** — the module code does NOT re-execute.
+
+```js
+// counter.js:
+let count = 0;
+module.exports = { increment: () => ++count, get: () => count };
+
+// main.js:
+const a = require("./counter");
+const b = require("./counter");
+a.increment();
+console.log(b.get()); // 1 — same object, same count
+console.log(a === b); // true — same reference
+```
+
+This enables the singleton pattern — a database connection pool required in multiple files returns the same pool. To force a fresh module, delete `require.cache[require.resolve('./module')]`.
+
+---
+
+**Q230. What is the difference between the `cluster` module and `worker threads`?**
+
+**A:**
+
+| `cluster`                               | `worker_threads`                                        |
+| --------------------------------------- | ------------------------------------------------------- |
+| Multiple Node.js **processes**          | Multiple **threads** in one process                     |
+| Separate memory space                   | Shared memory (`SharedArrayBuffer`)                     |
+| Full CPU isolation                      | Lower overhead to spawn                                 |
+| Used to scale HTTP servers across cores | Used for CPU-intensive tasks (image processing, crypto) |
+| Crashes don't affect master             | Thread crash can affect process                         |
+| IPC via message passing                 | `SharedArrayBuffer` + `Atomics`                         |
+
+**Rule of thumb:** Use `cluster` to scale across CPU cores for network servers. Use `worker_threads` to offload CPU-intensive tasks without blocking the main event loop.
+
+---
+
+**Q231. How would you secure a JWT token in a Next.js/Node.js application?**
+
+**A:**
+
+1. **Never store in `localStorage`** — XSS-vulnerable. An injected script can steal it.
+2. **Use `httpOnly` cookies** — not accessible via JavaScript. CSRF-mitigated with `SameSite=Strict` or CSRF tokens.
+3. **Short expiry + refresh tokens**: Access token expires in 15 min. Refresh token stored in httpOnly cookie, rotated on each use.
+4. **Sign with strong secret or RSA**: Prefer RS256 (asymmetric) for distributed systems — verify with public key, sign with private key.
+5. **Validate claims**: Check `exp`, `iss`, `aud` on every request.
+6. **HTTPS only**: `Secure` cookie flag + HSTS header.
+
+```js
+res.setHeader("Set-Cookie", `token=${jwt}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=900`);
+```
+
+---
+
+**Q232. How do you prevent duplicate payments (idempotency)?**
+
+**A:** Use an **idempotency key** — a unique ID the client generates per payment attempt. The server stores it in a database with the result.
+
+```
+Client sends:  POST /payments  +  Idempotency-Key: uuid-123
+
+Server logic:
+1. Look up uuid-123 in idempotency_keys table.
+2. If found → return cached result (don't charge again).
+3. If not found → process payment, store (uuid-123, result) atomically.
+```
+
+**Implementation details:**
+
+- Store in a database with a unique constraint on the key.
+- Use a transaction: insert key + process payment atomically.
+- Expire old keys (e.g., 24 hours).
+- Return `409 Conflict` or the original response for duplicate requests.
+
+---
+
+**Q233. How do you avoid race conditions on concurrent database updates?**
+
+**A:** Several strategies:
+
+1. **Optimistic locking**: Add a `version` column. Update only if version matches what you read. Retry on conflict.
+
+```sql
+UPDATE orders SET status='paid', version=version+1
+WHERE id=? AND version=?;
+-- If 0 rows affected → conflict, retry
+```
+
+2. **Pessimistic locking** (`SELECT FOR UPDATE`): Lock the row for the transaction duration.
+
+```sql
+BEGIN;
+SELECT * FROM orders WHERE id=? FOR UPDATE; -- locks row
+UPDATE orders SET status='paid' WHERE id=?;
+COMMIT;
+```
+
+3. **Database constraints**: Unique constraints, CHECK constraints.
+4. **Atomic operations**: `UPDATE stock SET quantity=quantity-1 WHERE quantity>0` — atomic decrement.
+
+---
+
+**Q234. How would you optimize a slow query in MongoDB?**
+
+**A:**
+
+1. **Use `explain()`**: `db.collection.find({...}).explain('executionStats')` — check if using an index or doing a collection scan (COLLSCAN).
+2. **Add appropriate indexes**: Compound indexes for queries filtering on multiple fields. Index order matters.
+3. **Avoid `$where`** and JavaScript expressions — can't use indexes.
+4. **Projection**: Only return needed fields `{ name: 1, _id: 0 }` — reduces network transfer.
+5. **Avoid large `$in` arrays**: Can be slow with many values.
+6. **Use aggregation pipeline** instead of loading data into app for processing.
+7. **Covered queries**: If all queried fields are in the index, MongoDB reads from index only — no document fetch.
+8. **Limit + sort with index**: Ensure `sort` field is indexed, otherwise MongoDB loads everything into memory to sort.
+
+---
+
+
+---
+
+## 20. Web Storage & Architecture
+
+**Q235. What is the difference between Local Storage, Session Storage, and Cookies?**
+
+**A:**
+
+|                        | Local Storage | Session Storage | Cookies                     |
+| ---------------------- | ------------- | --------------- | --------------------------- |
+| Capacity               | ~5-10 MB      | ~5 MB           | ~4 KB                       |
+| Persistence            | Forever       | Tab session     | Expiry date (or session)    |
+| Accessible from JS     | Yes           | Yes             | Yes (unless httpOnly)       |
+| Sent with requests     | No            | No              | Yes (automatically)         |
+| Accessible server-side | No            | No              | Yes                         |
+| Same-origin only       | Yes           | Yes             | Can share across subdomains |
+
+---
+
+**Q236. Which storage method is most secure for tokens?**
+
+**A:** **`httpOnly` cookies** are most secure for authentication tokens because:
+
+1. JavaScript cannot read them → immune to XSS attacks.
+2. The browser automatically sends them with requests → seamless auth.
+3. With `Secure` flag → only sent over HTTPS.
+4. With `SameSite=Strict` → CSRF protection.
+
+`localStorage` is XSS-vulnerable — any malicious script on your domain can read and exfiltrate the token. `sessionStorage` has the same XSS problem.
+
+---
+
+
+---
+
+## 24. Node.js Follow-up Questions
+
+**Q270. What happens if you forget `.catch()` on a Promise in Node.js? What is `unhandledRejection`?**
+
+**A:** In older Node.js versions, an unhandled Promise rejection would print a warning and potentially crash the process. In **Node.js 15+**, an unhandled Promise rejection **crashes the process by default** (exit code 1).
+
+**Global handler:**
+
+```js
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("Unhandled Rejection at:", promise, "reason:", reason);
+  // Optional: clean up and exit gracefully
+  process.exit(1);
+});
+```
+
+**Best practices:**
+
+1. Always `.catch()` every Promise chain.
+2. Use `async/await` with `try/catch` — easier to not miss errors.
+3. Add a global `unhandledRejection` handler in your app entry point for safety.
+4. In Express: use `express-async-errors` or wrap async handlers to forward errors to `next(err)`.
+
+```js
+// Always handle both:
+fetchData()
+  .then(process)
+  .catch((err) => console.error(err)); // don't forget this!
+
+// Or with async/await:
+try {
+  const data = await fetchData();
+  process(data);
+} catch (err) {
+  console.error(err);
+}
+```
+
+---
+
+**Q271. How do you delete or clear the `require` cache to reload a module?**
+
+**A:** Node.js caches modules in `require.cache` — an object keyed by the resolved file path.
+
+```js
+// Delete a single module from cache:
+delete require.cache[require.resolve("./myModule")];
+const fresh = require("./myModule"); // re-executes the module
+
+// Clear ALL modules from cache (dangerous — use with caution):
+Object.keys(require.cache).forEach((key) => delete require.cache[key]);
+```
+
+**Use cases:**
+
+- **Hot reloading** in development: watch for file changes and delete the cache entry to pick up edits without restarting the server.
+- **Test isolation**: clear module cache between tests to reset singleton state.
+- **Config reloading**: reload a config file that changed on disk.
+
+**Caveats:**
+
+- Clearing shared modules (like database connections) can cause resource leaks — the old connection pool loses its reference but stays alive.
+- In ESM (`import`), there is **no equivalent** — ES module cache is intentionally not exposed. Use dynamic `import()` with cache busting query strings (`import('./mod.js?' + Date.now())`).
+
+---
+

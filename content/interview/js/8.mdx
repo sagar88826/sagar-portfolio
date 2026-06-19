@@ -1,0 +1,206 @@
+---
+title: "Modern JavaScript (ES6+) & Advanced Features"
+description: "Deep dive into ES6+ features, Classes, Modules, Iterators, Generators, Symbols, Proxy, and modern syntax like Optional Chaining and Nullish Coalescing."
+icon: "🚀"
+track: "javascript"
+category: 8
+---
+
+## 1. ES6+ Core Features
+
+### Q371 & Q372. What is ES6 and what are its key features?
+**A:** ES6 (ECMAScript 2015) is the sixth edition of the JavaScript language. Key features include:
+- Support for constants (`const`) and block-scoped variables (`let`).
+- Arrow functions, Default parameters, Rest and Spread operators.
+- Template Literals, Multi-line Strings, and Destructuring Assignment.
+- Enhanced Object Literals, Promises, Classes, and Modules.
+
+### Q376 – Q380. What are Template Literals and their advanced uses?
+**A:** Template literals are string literals allowing embedded expressions, enclosed by backticks (`` ` ``).
+```js
+// Basic interpolation
+const greeting = `Welcome, ${firstName} ${lastName}.`;
+
+// Multi-line strings (no need for \n)
+console.log(`This is string sentence 1
+This is string sentence 2`);
+
+// Nesting templates
+const iconStyles = `icon ${isMobile ? "" : `icon-${user.isAuthorized ? "submit" : "disabled"}`}`;
+
+// Tagged templates (parse with a function)
+function myInfoTag(strings, userExp, experienceExp) {
+  return `${strings[0]}${userExp} is a ${experienceExp} developer`;
+}
+const output = myInfoTag`Mr. ${user1} is a ${experience1}`;
+
+// Raw strings (ignore escape sequences)
+const calc = String.raw`The sum is \n ${1 + 2}`; // Outputs literal "\n"
+```
+
+### Q381 – Q383. What is Destructuring Assignment?
+**A:** It unpacks values from arrays or properties from objects into distinct variables.
+```js
+// Array destructuring & swapping
+let x = 10, y = 20;
+[x, y] = [y, x]; // x=20, y=10
+
+// Object destructuring with aliases and defaults
+const { x: otherName = 2, y = 4 } = { x: 10 };
+console.log(otherName); // 10
+console.log(y); // 4
+```
+*Note:* If you destructure a function parameter like `function area({ length = 10 } = {})`, always provide a default empty object `= {}` to avoid `Cannot read property of undefined` errors when called with no arguments.
+
+### Q375 & Q582 – Q586. How do Default Parameters work?
+**A:** Parameters are initialized with default values if `undefined` is passed. 
+- Default arguments are evaluated at **call time** (a new object/array is created each call).
+- Parameters defined earlier are available to later default parameters: `function greet(greeting, name, message = greeting + " " + name)`.
+- Falsy values like `""` or `null` are **not** replaced by the default; only `undefined` triggers the default.
+
+### Q252, Q255, Q483, Q484, Q586. Rest vs. Spread Operators
+**A:** 
+- **Rest (`...args`)**: Collects remaining elements into an array. Must be the **last** argument. (e.g., `function sum(...nums)`). Unlike the `arguments` object, rest parameters are true arrays and support methods like `.map()` or `.filter()`.
+- **Spread (`...iterable`)**: Expands iterables (arrays/objects/strings) into single arguments/elements. (e.g., `Math.max(...[1, 2, 3])` or `const copy = { ...obj }`).
+
+---
+
+## 2. Modern Objects, Arrays & Operators
+
+### Q384. What are Enhanced Object Literals?
+**A:** ES6 provides shorter syntax for object property definition:
+```js
+const x = 10, y = 20;
+const obj = { x, y, myMethod() { return x + y; } }; // Shorthand for x: x, y: y
+```
+
+### Q505. What is Optional Chaining (`?.`)?
+**A:** It permits reading the value of a property located deep within a chain of connected objects without expressly validating that each reference is valid. It short-circuits and returns `undefined` instead of throwing an error if a reference is nullish.
+```js
+const dogName = adventurer.dog?.name; // undefined (no error)
+adventurer.someNonExistentMethod?.(); // undefined
+```
+
+### Q494. What is the Nullish Coalescing Operator (`??`)?
+**A:** A logical operator that returns its right-hand side operand when its left-hand side operand is `null` or `undefined`, and otherwise returns its left-hand side operand. Unlike `||`, it does not short-circuit on other falsy values like `0` or `""`.
+```js
+console.log(null ?? true); // true
+console.log(0 ?? 10); // 0 (whereas 0 || 10 would be 10)
+```
+
+### Q390, Q486, Q487. Iterators and `for...of`
+**A:** 
+- **Built-in iterables**: Arrays, Strings, Maps, Sets, `arguments`, and DOM collections (NodeList).
+- **`for...of`**: Iterates over the *values* of an iterable object.
+- **`for...in`**: Iterates over all enumerable property *keys* of an object (including inherited ones).
+```js
+const arr = ["a", "b"];
+arr.newProp = "newVlue";
+for (let key in arr) console.log(key); // "0", "1", "newProp"
+for (let value of arr) console.log(value); // "a", "b"
+```
+
+### Q479. How do you make a plain object iterable?
+**A:** By defining a `Symbol.iterator` property on it, optionally using a generator function:
+```js
+const collection = {
+  one: 1, two: 2,
+  *[Symbol.iterator]() {
+    for (let key in this) yield this[key];
+  }
+};
+console.log([...collection]); // [1, 2]
+```
+
+---
+
+## 3. Classes & Object-Oriented JavaScript
+
+### Q93, Q322 – Q324, Q350, Q592, Q594. Classes and Inheritance
+**A:** ES6 classes are syntactic sugar over JavaScript’s existing prototype-based inheritance.
+```js
+class Vehicle {
+  constructor(name) { this.name = name; }
+  start() { console.log(`${this.name} started`); }
+}
+
+class Car extends Vehicle {
+  constructor(name) {
+    super(name); // Must call super() before using 'this'
+  }
+  start() {
+    super.start(); // Calls parent method
+    console.log("Car specific logic");
+  }
+}
+```
+*Note:* Unlike function declarations, **class declarations are not hoisted**. Accessing a class before its declaration throws a `ReferenceError`.
+
+### Q488, Q577. Instance vs. Static Properties & `new.target`
+**A:** 
+- **Instance properties** must be defined inside class methods (usually the `constructor`).
+- **Static properties** are defined outside the class body (e.g., `Person.staticAge = 30`) or using the `static` keyword inside the class.
+- **`new.target`**: A meta-property that refers to the constructor directly invoked by `new`. It allows you to detect if a function/class was called as a constructor.
+
+### Q417 – Q419. Mixins and Composition
+**A:** JavaScript doesn't have built-in mixins, but they can be implemented via object composition to avoid deep inheritance hierarchies:
+```js
+const canEat = { eat() { console.log("Eating..."); } };
+class Person { constructor(name) { this.name = name; } }
+Object.assign(Person.prototype, canEat);
+new Person("John").eat(); // "Eating..."
+```
+
+---
+
+## 4. Modules & Advanced Tooling Concepts
+
+### Q95, Q96, Q388. What are Modules and why use them?
+**A:** Modules are small units of independent, reusable code. Benefits include:
+1. **Maintainability** and **Reusability**.
+2. **Namespacing** (prevents global scope pollution).
+3. Variables/functions are private by default unless explicitly `export`ed.
+
+### Q385, Q386, Q315. Dynamic Imports & `import.meta`
+**A:** 
+- **Dynamic imports** (`import('./module.js')`) return a Promise and allow loading modules on-demand or conditionally, reducing initial bundle size.
+- **`import.meta`** is a meta-property exposing context-specific metadata to a module (e.g., `import.meta.url`).
+
+### Q218, Q219. What is Tree Shaking?
+**A:** A form of dead code elimination used by bundlers (Webpack, Rollup). It relies on the static structure of ES2015 module syntax (`import`/`export`) to identify and exclude unused code from the final bundle, significantly reducing payload size.
+
+### Q538. What is `globalThis`?
+**A:** A standard way to access the global object across different environments without writing environment-specific code (e.g., `window` in browsers, `global` in Node.js, `self` in Web Workers).
+
+---
+
+## 5. Advanced Data Structures & Types
+
+### Q573, Q574. What are Symbols?
+**A:** `Symbol` is a primitive type used to create unique identifiers. 
+- `Symbol('desc')` always creates a unique symbol, even with the same description.
+- `Symbol.for('key')` checks a global registry; if the key exists, it returns the existing symbol, otherwise it creates a new one.
+- *Note:* `Symbol` is a function, not a constructor. `new Symbol()` throws a `TypeError`.
+
+### Q387. What are Typed Arrays?
+**A:** Array-like objects for handling raw binary data. Examples include `Int8Array`, `Uint8Array`, `Float32Array`, etc. They provide a memory-efficient way to work with binary data (e.g., WebGL, WebSockets).
+```js
+const buffer = new ArrayBuffer(16);
+const view = new Int8Array(buffer);
+```
+
+### Q485, Q588 – Q590. Generators
+**A:** Functions that can be paused and resumed, yielding multiple values over time. Defined with `function*` and using the `yield` keyword.
+```js
+function* myGen() {
+  yield 1;
+  yield 2;
+  return 3; // done: true, value: 3
+}
+const gen = myGen();
+console.log(gen.next()); // { value: 1, done: false }
+```
+*Note:* Generators are **not constructible** (`new myGen()` throws a TypeError), and once a generator is closed (via `return` or `break` in a loop), it cannot be re-used.
+
+### Q480. What is a Proper Tail Call (PTC)?
+**A:** A technique where the program does not create additional stack frames for recursion when the function call is the final action (tail call). This prevents stack overflow in deep recursive functions by reusing the current stack frame.

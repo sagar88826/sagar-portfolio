@@ -1,0 +1,216 @@
+# Category 6: Asynchronous JavaScript & Event Loop
+
+## 🔄 The Event Loop & Execution Model
+
+### Q27 & Q303. Explain the Event Loop, Call Stack, Microtask Queue, and Macrotask Queue.
+**A:** JavaScript is single-threaded. The Event Loop coordinates async execution:
+1. **Call Stack**: Executes synchronous code (LIFO). When a function is called, it's pushed; when it returns, it's popped.
+2. **Microtask Queue**: Holds callbacks from Promises (`.then`/`.catch`), `queueMicrotask`, and `MutationObserver`. **Drained completely after every task, before rendering.**
+3. **Macrotask Queue** (Task Queue): Holds callbacks from `setTimeout`, `setInterval`, I/O, and `requestAnimationFrame`. **One task per event loop tick.**
+
+**Order:** Sync code → Microtasks (all) → Render → Macrotask → Microtasks → ...
+
+### Q304. What is the call stack?
+**A:** The Call Stack is a data structure for JavaScript interpreters to keep track of function calls (creates execution context) in the program. It has two major actions:
+1. Whenever you call a function for its execution, you are pushing it to the stack.
+2. Whenever the execution is completed, the function is popped out of the stack.
+
+### Q305 & Q464. What is the event queue / microtask queue?
+**A:** 
+- **Event Queue (Macrotask Queue)**: Follows the queue data structure. It stores async callbacks to be added to the call stack. Whenever the call stack receives an async function, it is moved into the Web API. Once finished, it moves the callback into the event queue.
+- **Microtask Queue**: A newer queue where all tasks initiated by promise objects get processed *before* the callback queue. Microtasks are processed before the next rendering and painting jobs.
+
+### Q454. What is minimum timeout throttling?
+**A:** Both browser and Node.js JavaScript environments throttle with a minimum delay that is greater than 0ms. 
+- **Browsers**: Minimum delay of 4ms. This throttle occurs when successive calls are triggered due to callback nesting or after a certain number of successive intervals.
+- **Node.js**: Minimum delay of 1ms. This throttle happens when the delay is larger than 2147483647 or less than 1.
+
+### Q456 & Q457. What are tasks and microtasks in the event loop?
+**A:** 
+- **Task (Macrotask)**: Any JavaScript code/program scheduled to be run by standard mechanisms (e.g., initially starting a program, event callback, interval/timeout firing).
+- **Microtask**: A type of JavaScript callback scheduled to run immediately after the currently executing script and before the next event loop tick. Common sources: Promises, `queueMicrotask()`, `MutationObserver` callbacks, and code after `await`.
+
+### Q459. What is the purpose of `queueMicrotask`?
+**A:** The `queueMicrotask` function is used to schedule a function to be executed asynchronously in the microtask queue. It ensures the function runs after the current task has finished, but *before* the browser performs any rendering or handles user events, giving it higher priority than `setTimeout`.
+
+### Q462, Q463. What are the heap and event table?
+**A:** 
+- **Heap**: The memory location where objects are stored when we define variables. This is where all memory allocations and de-allocations take place.
+- **Event Table**: A data structure that stores and keeps track of all events which will be executed asynchronously (like `setTimeout` or API requests). It doesn't execute functions on its own; it sends them to the Event Queue when ready.
+
+### Q604. What is the output order of a resolved promise vs synchronous code?
+```javascript
+let quickPromise = Promise.resolve()
+quickPromise.then(() => console.log("promise finished"))
+console.log("program finished")
+```
+**A:** `program finished`, then `promise finished`. Even though a promise is resolved immediately, its `.then` handlers are pushed into the microtask queue. The JavaScript engine finishes the current synchronous program first, then pulls the microtask from the queue and executes it.
+
+### Q609. What is the output order of setTimeout, Promise, and sync code?
+```javascript
+setTimeout(() => console.log("1"), 0)
+Promise.resolve("hello").then(() => console.log("2"))
+console.log("3")
+```
+**A:** `3`, `2`, `1`. Synchronous code (`3`) runs first. The Promise is native and goes to the high-priority microtask queue (`2`). `setTimeout` is a Web API macrotask, so its callback (`1`) runs last.
+
+### Q627. What is the time taken to execute a timeout callback during a blocking while loop?
+**A:** Even if a timer of 5 seconds is supplied to a `setTimeout` callback, it won't get executed until the main thread is free. If a subsequent `while` loop takes 10 seconds to finish, the callback waits in the queue. After 10 seconds, when the call stack is empty, the callback is finally moved to the call stack and executed. Total time > 10 sec.
+
+---
+
+## ⏳ Timers & Scheduling
+
+### Q29. What is the difference between `setTimeout` and `setInterval`?
+**A:** 
+- **`setTimeout(fn, delay)`**: Calls `fn` **once** after `delay` milliseconds.
+- **`setInterval(fn, delay)`**: Calls `fn` **repeatedly** every `delay` milliseconds until `clearInterval()` is called.
+*Tip:* Prefer recursive `setTimeout` over `setInterval` for async work to prevent callback overlap if the work is slow.
+
+### Q173 & Q174. What is the use of `setTimeout` and `setInterval`?
+**A:** 
+- `setTimeout()` calls a function or evaluates an expression after a specified number of milliseconds.
+- `setInterval()` calls a function or evaluates an expression at specified intervals (in milliseconds).
+
+### Q184 & Q185. What is the purpose of `clearTimeout` and `clearInterval`?
+**A:** They are used to clear the timer which has been set by `setTimeout()` or `setInterval()` respectively. You store the return value of the timer in a variable and pass it to the clear function to stop the execution.
+
+### Q498. What is the difference between `setTimeout`, `setImmediate`, and `process.nextTick`?
+**A:** 
+1. **`setTimeout`**: Schedules execution of a one-time callback after a delay (min 1ms in Node.js).
+2. **`setImmediate`**: Executes a function right after the current event loop phase finishes (check phase).
+3. **`process.nextTick`**: Resolves all callbacks passed to it *before* the event loop continues to the next phase. This can block the event loop and cause I/O starvation if called recursively.
+
+---
+
+## 🤝 Callbacks & Callback Hell
+
+### Q121 & Q122. What is a callback function and why do we need it?
+**A:** A callback function is a function passed into another function as an argument, invoked inside the outer function to complete an action. JavaScript is an event-driven language, so instead of waiting for a response, it keeps executing. Callbacks ensure certain code doesn’t execute until other code finishes.
+
+### Q123 & Q129. What is callback hell and callbacks in callbacks?
+**A:** Callback Hell is an anti-pattern with multiple nested callbacks, making code hard to read and debug. It looks like a pyramid of doom:
+```javascript
+async1(function(){
+  async2(function(){
+    async3(function(){ ... });
+  });
+});
+```
+Nesting one callback inside another executes actions sequentially, but too many levels lead to this hell.
+
+### Q420 & Q421. What is a thunk function and asynchronous thunks?
+**A:** A **thunk** is a function that delays the evaluation of a value. It doesn’t take arguments but gives the value whenever invoked. 
+- **Synchronous**: `const thunk = () => add(2, 3); thunk();`
+- **Asynchronous**: Useful for making network requests or in state management (like Redux). The function returns another function that receives `dispatch` and `getState`, allowing async logic to be executed later.
+
+---
+
+## 🤞 Promises & Async/Await
+
+### Q30 & Q118. What are Promises and their states?
+**A:** A Promise is an object representing the eventual completion (or failure) of an asynchronous operation. It has three states:
+1. **Pending**: Initial state, neither fulfilled nor rejected.
+0. **Fulfilled**: The operation completed successfully.
+0. **Rejected**: The0. **Rejected**: The operation failed.
+
+### Q119. Why do you need a promise?
+**A:** Promises handle asynchronous operations, provide a cleaner alternative to callbacks, avoid callback hell, and make code more readable and maintainable with `.then()`, `.catch()`, and `.finally()`.
+
+### Q128. What are the main rules of a promise?
+**A:** 
+1. A promise supplies a standard-compliant `.then()` method.
+2. A pending promise may transition into either fulfilled or rejected state.
+3. A fulfilled or rejected promise is settled and must not transition into any other state.
+4. Once settled, the value must not change.
+
+### Q130. What is promise chaining?
+**A:** The process of executing a sequence of asynchronous tasks one after another using promises. Each `.then()` handler can return a new promise, passing the result down the chain.
+
+### Q131 & Q132. What are `Promise.all` and `Promise.race`?
+**A:** 
+- **`Promise.all`**: Takes an iterable of promises. It resolves when *all* promises resolve, or rejects immediately if *any* promise rejects. Maintains input order.
+- **`Promise.race`**: Returns the promise instance that is *firstly* resolved or rejected, ignoring the rest.
+
+### Q31 & Q476. How does `await` work? Does it block the main thread? What is an async function?
+**A:** An `async` function enables asynchronous, promise-based behavior to be written in a cleaner style. The `await` keyword pauses the execution of the **current async function** and yields control back to the event loop — it does **NOT** block the main JavaScript thread. Under the hood, `await expr` is equivalent to `expr.then(value => { /* rest of function */ })`.
+
+### Q451. What are the different ways to deal with Asynchronous Code?
+**A:** 
+1. Callbacks
+2. Promises
+3. Async/await
+4. Third-party libraries (e.g., `async.js`, `bluebird`)
+
+### Q452. How to cancel a fetch request?
+**A:** Use the `AbortController`. Create an instance, get its `signal` property, and pass it as a `fetch` option. Call `controller.abort()` to cancel all fetches using that signal.
+```javascript
+const controller = new AbortController();
+fetch("http://localhost:8000", { signal: controller.signal })
+  .catch(e => { if (e.name === "AbortError") console.log("Canceled!"); });
+setTimeout(() => controller.abort(), 2000);
+```
+
+### Q477. How do you prevent promises from swallowing errors?
+**A:** Promises swallow errors by default if not caught. Fixes include:
+1. Adding a `.catch()` block at the end of each chain.
+2. Using a `.done()` method (available in libraries like Bluebird) which throws unhandled rejections to `stderr`.
+3. Using `Promise.onPossiblyUnhandledRejection` in Bluebird.
+
+### Q481. How do you check if an object is a promise or not?
+**A:** Check if it has a `.then()` handler of type function, or wrap it in `Promise.resolve(value) == value`.
+```javascript
+function isPromise(value) {
+  return Boolean(value && typeof value.then === "function");
+}
+```
+
+### Q568 & Q569. What is the output of an async function returning a value or awaiting without returning?
+**A:** 
+- `async function func() { return 10 }` → Returns `Promise {<fulfilled>: 10}`. Async functions always implicitly wrap return values in a Promise.
+- `async function func() { await 10 }` → Returns `Promise {<resolved>: undefined}`. Without a return statement, the default return value is `undefined`.
+
+### Q570 & Q571. What is the output of using `await` inside `forEach`?
+**A:** It throws a `SyntaxError` if `await` is used in a synchronous `forEach` callback. Even if wrapped in an `async` callback, `forEach` will not wait for the promises to finish; it fires them all concurrently and moves on, printing "Process completed!" before the logs. 
+*Fix:* Use a `for...of` loop to process async operations sequentially.
+
+### Q621. What is the output of `Promise.all` with one resolved and one rejected promise?
+**A:** It short-circuits and throws an `Uncaught (in promise)` error due to the rejection. To get the results of both regardless of status, use `Promise.allSettled()` instead.
+
+---
+
+## 🌐 Web APIs: AJAX, Workers, & SSE
+
+### Q450. What is AJAX?
+**A:** AJAX (Asynchronous JavaScript and XML) is a group of related technologies used to display data asynchronously. It allows sending data to the server and getting data from the server without reloading the web page.
+
+### Q236 & Q237. How do you make synchronous and asynchronous HTTP requests?
+**A:** 
+- **Synchronous**: `xmlHttpReq.open("GET", theUrl, false)` (Deprecated, blocks the main thread).
+- **Asynchronous**: `xmlHttpReq.open("GET", theUrl, true)` with an `onreadystatechange` handler. Today, the native `fetch` API or `async/await` is the recommended, more robust approach.
+
+### Q98, Q99, Q100, Q115, Q116, Q117. What are Web Workers and their restrictions?
+**A:** A Service Worker / Web Worker is a script that runs in the background, separate from a web page. 
+- **Features**: Rich offline experiences, background sync, push notifications, intercepting network requests.
+- **Restrictions**: They **cannot** access the DOM directly (`window`, `document`, `parent` objects). They communicate with the main page via the `postMessage` interface.
+- **State**: They get terminated when not in use, so `IndexedDB` is used to persist and reuse information across restarts.
+
+### Q124, Q125, Q126, Q127. What are Server-Sent Events (SSE)?
+**A:** SSE is a server-push technology enabling a browser to receive automatic updates from a server via an HTTP connection (one-way: server to client). 
+- Checked via `typeof EventSource !== "undefined"`.
+- Events: `onopen`, `onmessage`, `onerror`.
+
+### Q469 & Q470. What are Observables and RxJS?
+**A:** 
+- **Observable**: A function that can return a stream of values either synchronously or asynchronously to an observer over time. Consumers get values by calling `subscribe()`.
+- **RxJS**: A library for implementing reactive programming using observables, making it easier to compose asynchronous or callback-based code with operators like `map`, `filter`, `retry`, etc.
+
+### Q461. What are the differences between Promises and Observables?
+**A:** 
+| Promises | Observables |
+| :--- | :--- |
+| Emits only a single value at a time | Emits multiple values over time (stream) |
+| Eager (called immediately) | Lazy (requires subscription to invoke) |
+| Always asynchronous | Can be synchronous or asynchronous |
+| No built-in operators | Provides operators (`map`, `filter`, `retry`, etc.) |
+| Cannot be canceled | Canceled via `unsubscribe()` |

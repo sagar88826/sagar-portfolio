@@ -63,6 +63,15 @@ const GUIDEBOOKS = [
     chapters: "9 Chapters + Co-Pilot",
     readTime: "~28 min read",
   },
+  {
+    slug: "interview-prep",
+    label: "Interview Prep",
+    title: "Santra CLI — Interview Q&A",
+    description:
+      "168 deep-dive interview questions and answers extracted from every layer of the Santra CLI codebase. Covers architecture, TypeScript, AI agents, streaming, and frontend engineering.",
+    chapters: "26 Categories · 168 Questions",
+    readTime: "Self-paced",
+  },
 ] as const
 
 export function GuidebooksIndex() {

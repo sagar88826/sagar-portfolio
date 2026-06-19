@@ -1,0 +1,335 @@
+# Category 2: JavaScript Basics & Core Syntax
+
+## 📦 Variables, Scope & Hoisting
+
+### Q22. What is the difference between `let`, `var`, and `const`?
+**A:**
+|         | Scope    | Hoisting                         | Re-declarable | Re-assignable |
+| ------- | -------- | -------------------------------- | ------------- | ------------- |
+| `var`   | Function | Yes (initialized as `undefined`) | Yes           | Yes           |
+| `let`   | Block    | Yes (TDZ — not initialized)      | No            | Yes           |
+| `const` | Block    | Yes (TDZ)                        | No            | No            |
+**Temporal Dead Zone (TDZ):** `let`/`const` are hoisted but accessing them before declaration throws `ReferenceError`.
+
+---
+
+### Q25. What is variable hoisting in JavaScript?
+**A:** Hoisting is JavaScript's behaviour of moving declarations to the top of their scope during the compilation phase — before execution.
+- `var` declarations are hoisted AND initialized to `undefined`.
+- `function` declarations are hoisted completely (both declaration and body).
+- `let`/`const` are hoisted but NOT initialized (TDZ).
+- `function expressions` and `class` expressions are NOT hoisted.
+
+---
+
+### Q88. What is the Temporal Dead Zone (TDZ)?
+**A:** The **Temporal Dead Zone (TDZ)** refers to the period between the start of a block and the point where a variable declared with `let` or `const` is initialized. During this time, the variable exists in scope but **cannot be accessed**, and attempting to do so results in a `ReferenceError`.
+
+---
+
+### Q92. What is Hoisting?
+**A:** Hoisting is JavaScript's default behavior where **variable and function declarations** are moved to the top of their scope before code execution. 
+```js
+console.log(message) // Output: undefined
+var message = "The variable has been hoisted"
+
+message("Good morning") // Output: Good morning (Function hoisting)
+function message(name) { console.log(name) }
+```
+
+---
+
+## 🔤 Data Types, Primitives & `typeof`
+
+### Q21. What are the different primitive and non-primitive data types in JavaScript?
+**A:**
+**Primitives** (immutable, stored by value): `string`, `number`, `bigint`, `boolean`, `undefined`, `null`, `symbol`
+**Non-primitives** (mutable, stored by reference): `Object` (including `Array`, `Function`, `Date`, `Map`, `Set`, etc.)
+
+---
+
+### Q23. What is the difference between `null`, `undefined`, and `NaN`?
+**A:**
+- **`undefined`**: A variable has been declared but not assigned a value.
+- **`null`**: Intentional absence of a value. Set explicitly by the programmer.
+- **`NaN`** (Not a Number): Result of invalid numeric operations. `typeof NaN === "number"`. `NaN !== NaN` — use `Number.isNaN()` to check.
+
+---
+
+### Q24. What does `typeof` return for a class, a function, and an array?
+**A:**
+```js
+typeof function () {}; // "function"
+typeof class Foo {};   // "function" (classes are syntactic sugar over functions)
+typeof [];             // "object"
+typeof {};             // "object"
+typeof null;           // "object" (historical bug)
+```
+To distinguish arrays from objects, use `Array.isArray([])` → `true`.
+
+---
+
+### Q290. What are primitive data types?
+**A:** A primitive data type is data that has a primitive value (which has no properties or methods). There are 7 types: `string`, `number`, `boolean`, `null`, `undefined`, `bigint`, `symbol`.
+
+---
+
+### Q508. What is pass by value and pass by reference?
+**A:**
+- **Pass-by-value**: Creates a new space in memory and makes a copy of a value. Primitives (string, number, boolean) are passed by value. Updating one doesn't impact the other.
+- **Pass-by-reference**: Doesn't create a new space in memory; the new variable adopts the memory address of the initial variable. Non-primitives (objects, arrays, functions) are passed by reference. Updating one impacts the other.
+
+---
+
+### Q595. Does `const` make an object immutable?
+**A:** No. `const` prevents the reassignment of a variable identifier (it always points to the same memory reference). However, if the variable holds an object or array, the *contents* of that object can still be modified.
+```js
+const person = { name: "John" };
+person.name = "Doe"; // ✅ Allowed: The object is mutable
+// person = { name: "Jane" }; // ❌ Error: Assignment to constant variable
+```
+
+---
+
+## ⚙️ Operators, Coercion & Quirks
+
+### Q75. What is the difference between `==` and `===` operators?
+**A:**
+- **Loose equality (`==`)**: Performs type conversion if the types differ, comparing values after converting them to a common type (e.g., `0 == false` is `true`).
+- **Strict equality (`===`)**: Compares both value and type, without any type conversion (e.g., `0 === false` is `false`).
+
+---
+
+### Q136. What is the purpose of double exclamation (`!!`)?
+**A:** The double exclamation or negation (`!!`) ensures the resulting type is a boolean. If it was falsey (e.g., `0`, `null`, `undefined`, `""`), it will be `false`; otherwise, it will be `true`.
+
+---
+
+### Q316. What is the comma operator?
+**A:** The comma operator is used to evaluate each of its operands from left to right and returns the value of the last operand.
+```js
+var x = 1;
+x = (x++, x);
+console.log(x); // 2
+```
+
+---
+
+### Q401. What is the purpose of the double tilde operator (`~~`)?
+**A:** The double tilde operator (`~~`) is known as the double NOT bitwise operator. It is a slightly quicker substitute for `Math.floor()` for positive numbers, as it truncates the decimal part.
+
+---
+
+### Q425. What happens with negating an array?
+**A:** Negating an array with `!` character will coerce the array into a boolean. Since Arrays are considered to be truthy, negating it will return `false`.
+```js
+console.log(![]); // false
+```
+
+---
+
+### Q426. What happens if we add two arrays?
+**A:** If you add two arrays together, the `+` operator converts them both to strings and concatenates them.
+```js
+console.log(["a"] + ["b"]); // "ab"
+console.log([] + []);       // ""
+console.log(![] + []);      // "false", because ![] returns false, then coerced to string.
+```
+
+---
+
+### Q494. What is the nullish coalescing operator (`??`)?
+**A:** It is a logical operator that returns its right-hand side operand when its left-hand side operand is `null` or `undefined`, and otherwise returns its left-hand side operand. Unlike `||`, it does not trigger on other falsy values like `0` or `""`.
+```js
+console.log(null ?? true);      // true
+console.log(false ?? true);     // false
+console.log(undefined ?? true); // true
+```
+
+---
+
+### Q601. What is the output of `true && 'hi'` and `true && '' && 0`?
+**A:** 
+- `true && 'hi'` → `'hi'`
+- `true && '' && 0` → `''`
+**Reason:** The `&&` operator returns the value of the first falsy operand encountered when evaluating from left to right, or the value of the last operand if they are all truthy.
+
+---
+
+### Q602. What is the output of `arr == str` where `arr = [1, 2, 3]` and `str = "1,2,3"`?
+**A:** `true`. Arrays have their own implementation of the `toString` method that returns a comma-separated list of elements. So `[1, 2, 3]` becomes `"1,2,3"`, which loosely equals the string `"1,2,3"`.
+
+---
+
+## 🚀 ES6+ Syntax Features
+
+### Q372. What is ES6?
+**A:** ES6 (ECMAScript 2015) is the sixth edition of the JavaScript language, released in June 2015. It introduced major features like `let`/`const`, arrow functions, classes, modules, template literals, destructuring, promises, and more.
+
+---
+
+### Q376. What are template literals?
+**A:** Template literals are string literals allowing embedded expressions. They are enclosed by the back-tick (`` ` ``) character instead of double or single quotes.
+```js
+var greeting = `Welcome to JS World, Mr. ${firstName} ${lastName}.`
+```
+
+---
+
+### Q381. What is destructuring assignment?
+**A:** Destructuring assignment is a JavaScript expression that makes it possible to unpack values from arrays or properties from objects into distinct variables.
+```js
+var [one, two] = ["JAN", "FEB"];
+var { name, age } = { name: "John", age: 32 };
+```
+
+---
+
+### Q383. How do you swap variables in destructuring assignment?
+**A:** Using array destructuring, two variable values can be swapped in one expression without a temporary variable.
+```js
+let x = 10, y = 20;
+[x, y] = [y, x];
+console.log(x, y); // 20, 10
+```
+
+---
+
+### Q496. What is the difference between dense and sparse arrays?
+**A:** 
+- **Dense array**: Contains items at each index starting from first (0) to last (`length - 1`).
+- **Sparse array**: At least one item is missing at any index (e.g., `["a", , "c"]` or `new Array(3)`).
+
+---
+
+### Q536. What is the difference between `substring` and `substr` methods?
+**A:** 
+- `substring(start, end)`: Extracts characters between `start` and `end` (exclusive). Negative values are treated as `0`.
+- `substr(start, length)`: *(Deprecated)* Extracts `length` characters starting from `start`. If `start` is negative, it counts from the end of the string.
+
+---
+
+## 🛠️ Functions & Arguments
+
+### Q76. What are lambda expressions or arrow functions?
+**A:** Arrow functions provide a concise syntax for writing function expressions. Key features:
+- They do **not** have their own `this`, `arguments`, `super`, or `new.target` bindings (they inherit lexically).
+- They cannot be used as constructors (no `new` keyword).
+- Syntax: `const add = (a, b) => a + b;`
+
+---
+
+### Q195. What is an arguments object?
+**A:** The `arguments` object is an Array-like object accessible inside functions that contains the values of the arguments passed to that function. Note: You can't apply array methods on it directly, but you can convert it using `Array.from(arguments)` or `[...arguments]`.
+
+---
+
+### Q292. What are the function parameter rules?
+**A:** JavaScript functions follow these rules:
+1. Function definitions do not specify data types for parameters.
+2. They do not perform type checking on the passed arguments.
+3. They do not check the number of arguments received.
+
+---
+
+### Q537. How to find the number of parameters expected by a function?
+**A:** Use the function's `length` property. It tells you how many formal parameters are expected, excluding rest parameters and parameters with default values that appear before them.
+```js
+function sum(a, b = 2, ...more) {}
+console.log(sum.length); // 1 (only 'a' is counted)
+```
+
+---
+
+### Q629. What is the output of `arguments.length` with default parameters?
+**A:** If a function is called with `undefined`, the `undefined` value is treated as a passed parameter (length = 1). But if the function is called with *no* arguments, the `arguments` object doesn't include any argument, even if the function has default parameters (length = 0).
+```js
+function func(a, b = 2) { console.log(arguments.length); }
+func(undefined); // 1
+func();          // 0
+```
+
+---
+
+## 📚 Arrays & Objects Basics
+
+### Q67. What are the possible ways to create objects in JavaScript?
+**A:** 
+1. Object literal syntax: `const obj = {}`
+2. `Object` constructor: `const obj = new Object()`
+3. `Object.create()`: `const obj = Object.create(proto)`
+4. Function constructor: `function Person() {}; const p = new Person();`
+5. ES6 Class syntax: `class Person {}; const p = new Person();`
+
+---
+
+### Q70. What is JSON and its common operations?
+**A:** JSON (JavaScript Object Notation) is a lightweight, text-based data format. 
+- **Parsing**: `JSON.parse(jsonString)` transforms a JSON string into a native JS object.
+- **Stringification**: `JSON.stringify(object)` converts a JS object into a JSON-formatted string.
+
+---
+
+### Q71 & Q72. What is the purpose of `slice` and `splice`?
+**A:**
+- **`slice(start, end)`**: Extracts a section of an array and returns a **new array**. It does **not** modify the original array.
+- **`splice(start, deleteCount, item1, ...)`**: Adds, removes, or replaces elements. It **modifies the original array** in place and returns an array of the removed elements.
+
+---
+
+### Q74. How do you compare Object and Map?
+**A:**
+| Feature | Object | Map |
+| :--- | :--- | :--- |
+| **Key Types** | Strings and Symbols only | Any value (objects, functions, primitives) |
+| **Key Order** | Not guaranteed (mostly insertion order for strings) | Ordered by insertion |
+| **Size** | `Object.keys(obj).length` | `.size` property |
+| **Iteration** | `Object.keys()`, `Object.entries()` | Directly iterable (`for...of`, `.keys()`, `.values()`) |
+| **Performance** | Less efficient for frequent additions/removals | Optimized for frequent additions/deletions |
+
+---
+
+### Q429. How do you remove falsy values from an array?
+**A:** Apply the `filter` method by passing `Boolean` as a parameter. This removes `0`, `undefined`, `null`, `false`, and `""`.
+```js
+const myArray = [false, null, 1, 5, undefined];
+myArray.filter(Boolean); // [1, 5]
+```
+
+---
+
+### Q430. How do you get unique values of an array?
+**A:** Combine `Set` and the spread syntax (`...`).
+```js
+console.log([...new Set([1, 2, 4, 4, 3])]); // [1, 2, 4, 3]
+```
+
+---
+
+### Q433 & Q473. How do you empty or resize an array?
+**A:** Use the `length` property.
+```js
+let cities = ["Singapore", "Delhi", "London"];
+cities.length = 0; // Empties the array: []
+cities.length = 1; // Resizes to 1 element: ["Singapore"]
+```
+
+---
+
+### Q507. How to verify if a variable is an array?
+**A:** 
+1. `Array.isArray(value)` (Recommended)
+2. `value instanceof Array`
+3. `value.constructor === Array`
+
+---
+
+### Q624. What is the output of `arr.length = 0`?
+**A:** The array becomes completely empty `[]`. Setting the `length` property to 0 removes all elements from the array.
+```js
+let arr = [1, 2, 3, 4, 5, -6, 7];
+arr.length = 0;
+console.log(arr); // []
+```
+
+---

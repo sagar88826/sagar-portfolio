@@ -1,0 +1,371 @@
+---
+title: "Coding Challenges, Polyfills & Algorithmic Patterns"
+description: "Hands-on implementations of core JavaScript polyfills, execution control patterns (throttle, debounce, rate limiting), advanced data structures (LRU, TTL caches), and common algorithmic string/array challenges."
+icon: "💻"
+track: "javascript"
+category: 10
+---
+
+## 1. Core JavaScript Polyfills
+
+### Q60. Write a polyfill for `Array.prototype.map`
+**A:** The polyfill must check if the callback is a function, handle sparse arrays (using `in`), and respect the `thisArg`.
+```javascript
+Array.prototype.myMap = function (callback, thisArg) {
+  if (typeof callback !== "function") {
+    throw new TypeError(callback + " is not a function");
+  }
+  const result = new Array(this.length);
+  for (let i = 0; i < this.length; i++) {
+    if (i in this) { // Skip sparse array holes
+      result[i] = callback.call(thisArg, this[i], i, this);
+    }
+  }
+  return result;
+};
+// Usage: [1, 2, 3].myMap((x) => x * 2); // [2, 4, 6]
+```
+
+### Q61. Write a polyfill for `Array.prototype.filter`
+**A:** Similar to `map`, but only pushes elements to the result array if the callback returns a truthy value.
+```javascript
+Array.prototype.myFilter = function (callback, thisArg) {
+  if (typeof callback !== "function") throw new TypeError();
+  const result = [];
+  for (let i = 0; i < this.length; i++) {
+    if (i in this && callback.call(thisArg, this[i], i, this)) {
+      result.push(this[i]);
+    }
+  }
+  return result;
+};
+```
+
+### Q62. Write a polyfill for `Array.prototype.reduce`
+**A:** Must handle the optional `initialValue` argument. If not provided, the first element of the array becomes the initial accumulator, and the loop starts at index 1.
+```javascript
+Array.prototype.myReduce = function (callback, initialValue) {
+  if (typeof callback !== "function") throw new TypeError();
+  let acc, startIdx;
+  if (arguments.length >= 2) {
+    acc = initialValue;
+    startIdx = 0;
+  } else {
+    if (this.length === 0) throw new TypeError("Reduce of empty array with no initial value");
+    acc = this[0];
+    startIdx = 1;
+  }
+  for (let i = startIdx; i < this.length; i++) {
+    if (i in this) acc = callback(acc, this[i], i, this);
+  }
+  return acc;
+};
+```
+
+### Q49. Implement a custom `Promise.all`
+**A:** Must resolve only when *all* promises resolve (maintaining order), and reject immediately if *any* promise rejects.
+```javascript
+function myPromiseAll(promises) {
+  return new Promise((resolve, reject) => {
+    if (promises.length === 0) return resolve([]);
+    const results = new Array(promises.length);
+    let resolved = 0;
+    promises.forEach((promise, i) => {
+      Promise.resolve(promise)
+        .then((value) => {
+          results[i] = value;
+          resolved++;
+          if (resolved === promises.length) resolve(results);
+        })
+        .catch(reject); // First rejection short-circuits
+    });
+  });
+}
+```
+
+---
+
+## 2. Execution Control & Async Patterns
+
+### Q51. Implement a `throttle` function
+**A:** Throttle ensures a function is executed *at most once* per specified time interval, ignoring additional calls until the interval has passed.
+```javascript
+function throttle(fn, limit) {
+  let lastCall = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - lastCall >= limit) {
+      lastCall = now;
+      return fn.apply(this, args);
+    }
+  };
+}
+// Usage: window.addEventListener("scroll", throttle(handleScroll, 200));
+```
+
+### Q52. Create a custom `useDebounce` hook (React)
+**A:** Debouncing delays execution until a specified amount of time has passed since the *last* invocation. In React, this is elegantly handled with `useEffect` cleanup.
+```javascript
+import { useState, useEffect } from "react";
+
+function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => clearTimeout(timer); // Cleanup on value/delay change
+  }, [value, delay]);
+  return debouncedValue;
+}
+```
+
+### Q54. Create a rate limiter class
+**A:** Tracks request timestamps per client and allows requests only if they fall under the limit within the sliding window.
+```javascript
+class RateLimiter {
+  constructor(limit, windowMs) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.requests = new Map(); // clientId → timestamps[]
+  }
+  isAllowed(clientId) {
+    const now = Date.now();
+    const windowStart = now - this.windowMs;
+    if (!this.requests.has(clientId)) this.requests.set(clientId, []);
+    
+    const timestamps = this.requests.get(clientId).filter((t) => t > windowStart);
+    this.requests.set(clientId, timestamps);
+    
+    if (timestamps.length < this.limit) {
+      timestamps.push(now);
+      return true; // Allowed
+    }
+    return false; // Rate limited
+  }
+}
+```
+
+### Q47. Implement a concurrency-limited async executor
+**A:** Executes an array of async functions but ensures no more than `n` are running concurrently.
+```javascript
+async function runWithConcurrency(tasks, limit) {
+  const results = [];
+  const executing = new Set();
+  for (const task of tasks) {
+    const p = Promise.resolve().then(() => task()).then((result) => {
+      executing.delete(p);
+      return result;
+    });
+    executing.add(p);
+    results.push(p);
+    if (executing.size >= limit) {
+      await Promise.race(executing); // Wait for at least one to finish
+    }
+  }
+  return Promise.all(results);
+}
+```
+
+### Q48. Implement retry with exponential backoff
+**A:** Retries a failing async operation, doubling the delay between each attempt.
+```javascript
+async function retry(fn, maxRetries = 3, baseDelay = 100) {
+  let lastError;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxRetries) {
+        const delay = baseDelay * Math.pow(2, attempt); // 100, 200, 400ms
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+  }
+  throw lastError;
+}
+```
+
+### Q58. Deduplicate concurrent API calls
+**A:** Prevents redundant network requests by caching the pending Promise and returning it to subsequent callers.
+```javascript
+class RequestDeduplicator {
+  constructor() {
+    this.pending = new Map(); // key → Promise
+  }
+  async fetch(key, fetchFn) {
+    if (this.pending.has(key)) return this.pending.get(key);
+    
+    const promise = fetchFn().finally(() => {
+      this.pending.delete(key); // Cleanup after settle
+    });
+    this.pending.set(key, promise);
+    return promise;
+  }
+}
+```
+
+---
+
+## 3. Advanced Data Structures & Caching
+
+### Q50. Implement a deep clone function
+**A:** Recursively copies all nested objects and arrays. (Note: Modern JS provides `structuredClone()` for this).
+```javascript
+function deepClone(value) {
+  if (value === null || typeof value !== "object") return value;
+  if (value instanceof Date) return new Date(value.getTime());
+  if (Array.isArray(value)) return value.map(deepClone);
+  
+  const clone = {};
+  for (const key in value) {
+    if (Object.prototype.hasOwnProperty.call(value, key)) {
+      clone[key] = deepClone(value[key]);
+    }
+  }
+  return clone;
+}
+```
+
+### Q56. Construct an LRU (Least Recently Used) cache
+**A:** Uses a `Map` (which preserves insertion order) to evict the least recently accessed item when capacity is exceeded.
+```javascript
+class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.map = new Map(); 
+  }
+  get(key) {
+    if (!this.map.has(key)) return -1;
+    const value = this.map.get(key);
+    this.map.delete(key);      // Remove
+    this.map.set(key, value);  // Re-insert at the end (MRU)
+    return value;
+  }
+  put(key, value) {
+    if (this.map.has(key)) this.map.delete(key);
+    this.map.set(key, value);
+    if (this.map.size > this.capacity) {
+      const lruKey = this.map.keys().next().value; // First item is LRU
+      this.map.delete(lruKey);
+    }
+  }
+}
+```
+
+### Q55. Build an in-memory cache with TTL expiration
+**A:** Stores values with an expiration timestamp and performs lazy eviction on `get`.
+```javascript
+class TTLCache {
+  constructor() {
+    this.cache = new Map(); // key → { value, expiresAt }
+  }
+  set(key, value, ttlMs) {
+    this.cache.set(key, { value, expiresAt: Date.now() + ttlMs });
+  }
+  get(key) {
+    const entry = this.cache.get(key);
+    if (!entry) return undefined;
+    if (Date.now() > entry.expiresAt) {
+      this.cache.delete(key); // Lazy eviction
+      return undefined;
+    }
+    return entry.value;
+  }
+}
+```
+
+### Q63. Flatten a deeply nested array
+**A:** Can be done recursively, iteratively with a stack, or natively using `.flat(Infinity)`.
+```javascript
+// Recursive approach:
+function flatten(arr) {
+  return arr.reduce((acc, item) => 
+    Array.isArray(item) ? acc.concat(flatten(item)) : [...acc, item]
+  , []);
+}
+// Native approach:
+// [1, [2, [3, [4]]]].flat(Infinity); // [1, 2, 3, 4]
+```
+
+### Q64. Remove duplicate values from an array without using `Set`
+**A:** Can be achieved using `indexOf` (O(n²)) or a hash map for O(n) performance.
+```javascript
+// O(n) Hash Map approach:
+function uniqueHash(arr) {
+  const seen = Object.create(null);
+  return arr.filter((item) => {
+    const key = typeof item + JSON.stringify(item);
+    if (seen[key]) return false;
+    seen[key] = true;
+    return true;
+  });
+}
+```
+
+---
+
+## 4. Algorithmic String & Array Challenges
+
+### Q53. Create a function that supports infinite currying: `sum(1)(2)(3)()`
+**A:** Returns a function that accumulates the total until called with no arguments.
+```javascript
+function sum(a) {
+  let total = a;
+  function inner(b) {
+    if (b === undefined) return total; // Called with no args — return result
+    total += b;
+    return inner; // Return itself for chaining
+  }
+  return inner;
+}
+console.log(sum(1)(2)(3)()); // 6
+```
+
+### Q625. Verify if two strings are anagrams
+**A:** An anagram is formed by rearranging the letters of a different word. Sorting the characters of both strings and comparing them is the simplest approach.
+```javascript
+function verifyAnagrams(word1, word2) {
+  return word1.split("").sort().join("") === word2.split("").sort().join("");
+}
+console.log(verifyAnagrams("eat", "ate")); // true
+```
+
+### Q66. Check if a string is a palindrome
+**A:** A two-pointer approach is optimal (O(n) time, O(1) space) after cleaning non-alphanumeric characters.
+```javascript
+function isPalindromeTwoPointer(str) {
+  const cleaned = str.toLowerCase().replace(/[^a-z0-9]/g, "");
+  let left = 0, right = cleaned.length - 1;
+  while (left < right) {
+    if (cleaned[left] !== cleaned[right]) return false;
+    left++;
+    right--;
+  }
+  return true;
+}
+console.log(isPalindromeTwoPointer("A man, a plan, a canal: Panama")); // true
+```
+
+### Q65. Find the largest word in a paragraph
+**A:** Split by whitespace and use `reduce` to track the longest word.
+```javascript
+function largestWord(str) {
+  return str
+    .trim()
+    .split(/\s+/)
+    .reduce((largest, word) => (word.length > largest.length ? word : largest), "");
+}
+console.log(largestWord("The quick brown fox jumped")); // 'jumped'
+```
+
+### Q606. Write a function that returns a random HEX color
+**A:** Can be done iteratively or as a clever one-liner using `Math.random` and base-16 conversion.
+```javascript
+// One-liner approach:
+function generateRandomHex() {
+  return "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+}
+console.log(generateRandomHex()); // e.g., "#3f9a2b"
+```

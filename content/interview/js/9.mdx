@@ -1,0 +1,147 @@
+---
+title: "Performance, Optimization & Security"
+description: "Deep dive into browser rendering (Reflow/Repaint), memory management, V8 engine optimizations, execution rate limiting (Debounce/Throttle), and core web security concepts (SOP, XSS, postMessage)."
+icon: "🛡️"
+track: "javascript"
+category: 9
+---
+
+## 1. Browser Rendering & Performance
+
+### Q17 & Q424. What is the difference between Reflow and Repaint?
+**A:** 
+- **Reflow (Layout):** The browser recalculates the geometry (position, size) of all or part of the DOM. This is expensive and triggers a cascade through affected descendants. 
+  - *Causes:* Changing `width`, `height`, `margin`, `padding`, `font-size`, DOM insertions/deletions, toggling `display`.
+- **Repaint:** The browser redraws pixels without recalculating layout. This is cheaper.
+  - *Causes:* Changing `color`, `background-color`, `border-color`, `visibility`.
+- **Composite-only (Best for animations):** Changes to `transform` and `opacity` are handled on the GPU compositing thread, avoiding both reflow and repaint.
+- **Optimization:** Batch DOM reads/writes, use CSS `transform` for animations, and avoid reading layout properties (like `.offsetWidth`) inside animation loops.
+
+### Q46. What is the Critical Rendering Path (CRP)?
+**A:** The CRP is the sequence of steps the browser takes to convert HTML, CSS, and JS into pixels on the screen:
+`HTML → DOM` + `CSS → CSSOM` → `Render Tree` → `Layout` → `Paint` → `Composite`
+**Key Rules:**
+1. **CSS blocks rendering:** The browser won't paint until the CSSOM is built. Put `<link rel="stylesheet">` in `<head>`.
+2. **JavaScript blocks HTML parsing:** A `<script>` without `defer`/`async` pauses the parser to download and execute JS.
+3. **JS blocks CSSOM:** JS can query styles, so the browser waits for CSSOM before executing synchronous JS.
+**Best Practice:** Inline critical CSS for above-the-fold content, put CSS in `<head>`, and use `<script defer>` for JS.
+
+### Q535. What is the purpose of `requestAnimationFrame`?
+**A:** `requestAnimationFrame()` schedules a function to be called right before the next browser repaint. It is the optimal way to create smooth, efficient animations because it syncs with the browser's refresh rate (usually 60fps) and pauses when the tab is in the background, saving CPU/battery.
+```javascript
+function animate() {
+  // Update animation logic here
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+```
+
+---
+
+## 2. Memory Management & V8 Optimizations
+
+### Q521. What are the common causes of memory leaks in JavaScript?
+**A:** Memory leaks lead to poor performance and crashes. Common causes include:
+1. **Accidental globals:** Omitting `var`/`let`/`const` or excessive use of global variables.
+2. **Forgotten timers:** Not clearing `setTimeout` or `setInterval` when a component unmounts.
+3. **Out-of-DOM references:** Keeping a reference to a DOM element that has been removed from the document.
+4. **Closures:** Closures retain references to variables from their parent scope, preventing them from being garbage collected even if no longer used.
+
+### Q542. Why is it important to remove event listeners after use?
+**A:** In long-lived apps (like SPAs), if a DOM element is removed but an event listener still references it (or its closure holds a large object), the garbage collector cannot clean it up. Always remove listeners when they are no longer needed:
+```javascript
+const button = document.getElementById("btn");
+function handleClick() { console.log("Clicked!"); }
+
+button.addEventListener("click", handleClick);
+// Later, when cleaning up:
+button.removeEventListener("click", handleClick);
+```
+
+### Q530. What are Hidden Classes in the V8 Engine?
+**A:** Because JavaScript is dynamic, adding properties to objects at runtime changes their "shape," forcing the engine to use slow dictionary lookups. V8 optimizes this by creating **Hidden Classes**. When objects are created with the same property initialization order, they share the same hidden class, allowing V8 to use fast, offset-based memory access (Inline Caching) instead of slow hash table lookups.
+*Tip:* Always initialize object properties in the same order in constructors.
+
+### Q531. What is Inline Caching?
+**A:** Inline caching is a V8 optimization based on the observation that repeated calls to the same function tend to occur on the same type of objects. V8 caches the "shape" (hidden class) of the object passed to a function. On subsequent calls, if the object has the same shape, V8 skips the hidden class lookup and directly accesses the property via its cached memory offset, drastically speeding up execution.
+
+---
+
+## 3. Execution Rate Limiting
+
+### Q503. What is Debouncing?
+**A:** Debouncing ensures that a function is only triggered *after* a specified amount of time has passed since it was *last* invoked. If the event fires again before the timer expires, the timer resets.
+- **Use cases:** Search box suggestions, auto-saving text fields, window resize events.
+```javascript
+function debounce(func, timeout = 300) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => func.apply(this, args), timeout);
+  };
+}
+```
+
+### Q504. What is Throttling?
+**A:** Throttling ensures that a function is executed *at most once* per specified time interval, regardless of how many times the event is triggered.
+- **Use cases:** Scroll events, mouse movement tracking, API rate limiting.
+```javascript
+function throttle(func, limit) {
+  let inThrottle;
+  return function (...args) {
+    if (!inThrottle) {
+      func.apply(this, args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+}
+```
+
+### Q115-Q117. What are Web Workers and their limitations?
+**A:** Web Workers allow you to run JavaScript in background threads, separate from the main UI thread, preventing heavy computations from blocking the UI.
+- **Limitations:** Workers **cannot** access the DOM (`window`, `document`), manipulate UI, or use some web APIs directly. They communicate with the main thread via the `postMessage` API.
+
+---
+
+## 4. Web Security Fundamentals
+
+### Q162. What is the Same-Origin Policy (SOP)?
+**A:** SOP is a critical security mechanism that restricts how a document or script loaded from one origin can interact with a resource from another origin. An origin is defined by the combination of **scheme (protocol), hostname, and port**. It prevents malicious scripts on one page from obtaining access to sensitive data (like cookies or DOM) on another page via the DOM.
+
+### Q220 & Q142. Why is `eval()` considered dangerous?
+**A:** `eval()` executes a string of code as JavaScript. This is a major security risk because if the string contains user-controlled input, it can lead to **Cross-Site Scripting (XSS)** attacks, allowing attackers to execute arbitrary code in the context of the victim's browser. It also prevents the JS engine from optimizing the code and makes debugging difficult.
+
+### Q392-Q394. Is `postMessage` secure, and how do you secure it?
+**A:** `postMessage` enables cross-origin communication, but it is only secure if the receiver strictly validates the sender.
+- **Risk:** Using `"*"` as the target origin allows *any* site to receive the message. If the target window has been navigated to a malicious site, it will receive your sensitive data.
+- **Best Practice:** Always validate `event.origin` on the receiving end:
+```javascript
+window.addEventListener("message", function(event) {
+  // Strictly check the origin
+  if (event.origin === "https://trusted-domain.com") {
+    console.log("Valid message:", event.data);
+  }
+});
+```
+
+### Q133-Q135. What is Strict Mode and why use it?
+**A:** `"use strict"` opts the code into a stricter parsing and error-handling mode. It enhances security and performance by:
+1. Preventing accidental creation of global variables.
+2. Making assignments to non-writable properties or non-existent variables throw errors.
+3. Disabling the use of `with` statements and `eval` quirks.
+4. Making `this` default to `undefined` (instead of the global object) in regular functions.
+
+---
+
+## 5. Build & Delivery Optimization
+
+### Q335-Q336. What is Minification?
+**A:** Minification is the process of removing all unnecessary characters (whitespace, newlines, comments) and shortening variable names without changing the code's functionality. 
+- **Benefits:** Decreases file size, reduces bandwidth usage, and speeds up page load times. Tools: Terser, UglifyJS, Google Closure Compiler.
+
+### Q333-Q334. What is Obfuscation?
+**A:** Obfuscation deliberately makes source code difficult for humans to read and reverse-engineer (e.g., renaming variables to `_0x1a2b`, encoding strings). While it slightly reduces file size, its primary goal is to protect intellectual property and business logic. *Note: Obfuscation is not encryption; determined attackers can still deobfuscate it.*
+
+### Q218-Q219. What is Tree Shaking?
+**A:** Tree shaking is a form of **dead code elimination** used by modern bundlers (Webpack, Rollup, Vite). It relies on the static structure of ES6 modules (`import`/`export`) to identify and exclude unused code from the final production bundle, significantly reducing the JavaScript payload sent to the client.

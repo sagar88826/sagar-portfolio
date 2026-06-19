@@ -1,0 +1,553 @@
+---
+title: "React.js Interview Questions"
+description: "React hooks, lifecycle, reconciliation, Fiber, state management, Next.js, SSR/SSG, and framework comparisons."
+icon: "⚛️"
+track: "reactjs"
+sections:
+  - "React & Frontend Frameworks"
+  - "Advanced Framework Comparisons"
+---
+
+## 18. React & Frontend Frameworks
+
+**Q207. What is React, and how is it different from other JavaScript frameworks?**
+
+**A:** React is a **UI library** (not a full framework) for building component-based UIs using a declarative, virtual DOM approach.
+
+| React                         | Angular                   | Vue                           |
+| ----------------------------- | ------------------------- | ----------------------------- |
+| Library (just the view layer) | Full MVC framework        | Progressive framework         |
+| JSX                           | Templates + TypeScript    | Single-File Components        |
+| Unidirectional data flow      | Two-way binding (ngModel) | Both options                  |
+| Hooks for state/lifecycle     | Decorators, DI, RxJS      | Composition API / Options API |
+| Smaller bundle                | Larger, opinionated       | Lighter than Angular          |
+
+React is "unopinionated" — you choose your own router (React Router), state manager (Redux, Zustand), and data fetching (React Query, SWR).
+
+---
+
+**Q208. Explain the difference between the Virtual DOM and the Real DOM.**
+
+**A:**
+
+- **Real DOM**: The browser's actual document object model. Mutations are expensive — changing one element can trigger reflow/repaint of large subtrees.
+- **Virtual DOM**: A lightweight JavaScript object representation of the DOM that React maintains in memory.
+
+**React's process:**
+
+1. On state change, React re-renders the component tree to a new virtual DOM.
+2. The **diffing algorithm** compares old vs. new virtual DOM.
+3. Only the minimal set of real DOM changes is applied (**reconciliation**).
+
+This batches updates and avoids unnecessary real DOM mutations — improving performance over naïve direct DOM manipulation.
+
+---
+
+**Q209. What is reconciliation and the diffing algorithm?**
+
+**A:** Reconciliation is React's process of syncing the virtual DOM to the real DOM efficiently.
+
+**Diffing heuristics:**
+
+1. **Type change**: If a component type changes (e.g., `<div>` → `<span>`), tear down the old tree and build a new one.
+2. **Same type**: Update attributes/props in-place, recurse into children.
+3. **Lists**: Use `key` props to identify elements. Without keys, React compares by index — leading to bugs when list order changes.
+
+```jsx
+// Wrong — using index as key causes bugs when reordering:
+{
+  items.map((item, i) => <Item key={i} {...item} />);
+}
+
+// Correct — use stable unique id:
+{
+  items.map((item) => <Item key={item.id} {...item} />);
+}
+```
+
+---
+
+**Q210. What are props and state in React?**
+
+**A:**
+
+- **Props**: Read-only data passed from parent to child. The child cannot modify props — it's unidirectional data flow. Props can be any JS value (primitives, functions, objects, even other components).
+- **State**: Mutable data managed inside a component. When state changes, the component re-renders.
+
+```jsx
+function Counter({ initialCount }) {
+  // initialCount is a prop
+  const [count, setCount] = useState(initialCount); // count is state
+  return <button onClick={() => setCount((c) => c + 1)}>{count}</button>;
+}
+```
+
+State changes should always go through the setter (never mutate state directly).
+
+---
+
+**Q211. What is the difference between Class Components and Functional Components?**
+
+**A:**
+
+| Class Components                        | Functional Components                        |
+| --------------------------------------- | -------------------------------------------- |
+| `extends React.Component`               | Plain JS functions                           |
+| `this.state`, `this.setState()`         | `useState`, `useReducer` hooks               |
+| Lifecycle methods (`componentDidMount`) | `useEffect` hook                             |
+| More verbose                            | Concise                                      |
+| Supports error boundaries               | Error boundaries still need class components |
+
+Since React 16.8 (2019), hooks allow functional components to do everything class components can. Functional components are the modern standard.
+
+---
+
+**Q212. Why were React Hooks introduced?**
+
+**A:** Hooks solved several problems with class components:
+
+1. **Reusing stateful logic**: Before hooks, sharing logic between components required HOCs or render props — complex, nested, "wrapper hell." Custom hooks let you extract and share stateful logic cleanly.
+2. **Complex lifecycle methods**: Logic that belongs together (e.g., subscribe in `componentDidMount`, unsubscribe in `componentWillUnmount`) was split across methods. `useEffect` co-locates the setup and teardown.
+3. **`this` binding confusion**: Classes require binding event handlers. Functions don't have `this` issues.
+4. **Better tree shaking**: Functional components with hooks are easier for bundlers to optimize.
+
+---
+
+**Q213. Explain React lifecycle methods and their `useEffect` equivalents.**
+
+**A:**
+
+```jsx
+// componentDidMount (run once after mount):
+useEffect(() => {
+  /* setup */
+}, []);
+
+// componentDidUpdate (run on specific dep changes):
+useEffect(() => {
+  /* reaction */
+}, [dep1, dep2]);
+
+// componentWillUnmount (cleanup):
+useEffect(() => {
+  const sub = subscribe();
+  return () => sub.unsubscribe(); // cleanup function
+}, []);
+
+// Run on every render:
+useEffect(() => {
+  /* side effect */
+}); // no deps array
+```
+
+The key insight: one `useEffect` can combine setup + cleanup that class components split across multiple lifecycle methods.
+
+---
+
+**Q214. What is the difference between `useMemo` and `useCallback`?**
+
+**A:**
+
+- **`useMemo`**: Memoizes a **computed value**. Re-runs only when dependencies change.
+- **`useCallback`**: Memoizes a **function reference**. Returns the same function instance between renders unless deps change.
+
+```jsx
+// useMemo — cache expensive computation:
+const sortedList = useMemo(() => items.sort(comparator), [items, comparator]);
+
+// useCallback — stable function reference for child prop / useEffect dep:
+const handleClick = useCallback(() => doSomething(id), [id]);
+```
+
+**Can they replace each other?** `useCallback(fn, deps)` is equivalent to `useMemo(() => fn, deps)`. But they express different intent — use `useMemo` for values, `useCallback` for functions.
+
+---
+
+**Q215. What are Refs (`useRef`) in React?**
+
+**A:** `useRef` returns a mutable object `{ current: ... }` that persists across renders WITHOUT causing re-renders when changed.
+
+**Use cases:**
+
+```jsx
+// 1. DOM element access:
+const inputRef = useRef(null);
+<input ref={inputRef} />
+inputRef.current.focus();
+
+// 2. Storing mutable values without triggering re-renders:
+const timerRef = useRef(null);
+timerRef.current = setInterval(...);
+
+// 3. Storing previous values:
+const prevCount = useRef(count);
+useEffect(() => { prevCount.current = count; }, [count]);
+```
+
+Key difference from `useState`: updating `ref.current` does NOT trigger a re-render.
+
+---
+
+**Q216. What are Synthetic Events in React?**
+
+**A:** React wraps native browser events in a **SyntheticEvent** — a cross-browser wrapper that normalizes event properties. It implements the W3C event spec, so you don't need to handle browser inconsistencies (e.g., IE's `event.which` vs standard `event.key`).
+
+```jsx
+function handleClick(e) {
+  // e is a SyntheticEvent
+  e.preventDefault(); // works cross-browser
+  e.stopPropagation();
+  console.log(e.target); // the DOM element
+}
+```
+
+**React 17+**: Synthetic events are no longer pooled (no more `e.persist()` needed — a major historical footgun).
+
+---
+
+**Q217. What is React Fiber?**
+
+**A:** React Fiber is the complete rewrite of React's reconciliation algorithm introduced in React 16.
+
+**Why?** The old reconciler was recursive and synchronous — it couldn't be interrupted. For large trees, this caused frame drops (janky animations).
+
+**Fiber's key features:**
+
+- **Incremental rendering**: Break reconciliation work into chunks, pause/resume between frames.
+- **Priority scheduling**: High-priority updates (user input) can interrupt low-priority updates (data loading).
+- **Concurrency**: Enables React 18's `useTransition`, `useDeferredValue`, and `startTransition`.
+
+Each React element gets a "fiber" — a unit of work that the scheduler can pause, abort, or reprioritize.
+
+---
+
+**Q218. What are Higher-Order Components (HOCs)?**
+
+**A:** A HOC is a function that takes a component and returns a new enhanced component.
+
+```jsx
+// HOC pattern:
+function withAuth(Component) {
+  return function AuthenticatedComponent(props) {
+    const { isAuthenticated } = useAuth();
+    if (!isAuthenticated) return <Redirect to="/login" />;
+    return <Component {...props} />;
+  };
+}
+
+const ProtectedDashboard = withAuth(Dashboard);
+```
+
+HOCs were the pre-hooks way to share logic. Modern equivalent: custom hooks. HOCs are still useful for concerns that need to wrap JSX (error boundaries, code splitting boundaries).
+
+---
+
+**Q219. What is the difference between controlled and uncontrolled components?**
+
+**A:**
+
+- **Controlled**: Form value is stored in React state. The component controls the input. Single source of truth.
+- **Uncontrolled**: Form value is stored in the DOM. React reads it via a ref when needed.
+
+```jsx
+// Controlled:
+const [value, setValue] = useState("");
+<input value={value} onChange={(e) => setValue(e.target.value)} />;
+
+// Uncontrolled:
+const inputRef = useRef();
+<input ref={inputRef} defaultValue="initial" />;
+// Read: inputRef.current.value
+```
+
+Controlled is recommended for most cases — you have full control, can validate on every keystroke, etc.
+
+---
+
+**Q220. Explain the Redux architecture: Actions, Reducers, Store, Dispatch.**
+
+**A:**
+
+```
+User interaction → Dispatch(Action) → Reducer → New State → Re-render
+```
+
+- **Store**: Single object holding all app state. `const store = createStore(reducer)`.
+- **Action**: Plain object describing what happened. `{ type: 'INCREMENT', payload: 1 }`.
+- **Reducer**: Pure function `(state, action) => newState`. Never mutates state.
+- **Dispatch**: Sends an action to the store. `store.dispatch({ type: 'INCREMENT' })`.
+- **Selector**: Extracts data from the store. `useSelector(state => state.counter)`.
+
+---
+
+**Q221. Why use Redux when the Context API is available?**
+
+**A:**
+
+| Context API                                    | Redux                                      |
+| ---------------------------------------------- | ------------------------------------------ |
+| Built into React                               | External library                           |
+| Good for low-frequency updates (theme, locale) | Optimized for high-frequency updates       |
+| No middleware                                  | Middleware (thunk, saga, logger, devtools) |
+| No time-travel debugging                       | Redux DevTools with full history           |
+| Simple global state                            | Complex derived state, multiple slices     |
+
+Context causes all consumers to re-render when any value changes (unless you memoize carefully). Redux subscriptions are selective — only components using specific state slices re-render.
+
+---
+
+**Q222. What is the purpose of middleware in Redux (like Thunk or Saga)?**
+
+**A:** Redux reducers must be pure and synchronous. Middleware sits between `dispatch` and the reducer, enabling side effects.
+
+**Redux Thunk**: Dispatch functions instead of plain objects. The function receives `dispatch` and `getState` — allowing async operations.
+
+```js
+const fetchUser = (id) => async (dispatch, getState) => {
+  dispatch({ type: "LOADING" });
+  const user = await api.getUser(id);
+  dispatch({ type: "USER_LOADED", payload: user });
+};
+```
+
+**Redux Saga**: Uses generator functions to manage complex async flows (race conditions, debouncing, cancellation).
+
+---
+
+**Q223. What is lazy loading and code splitting in React?**
+
+**A:** Code splitting splits your bundle into smaller chunks loaded on demand — reducing initial load time.
+
+```jsx
+// React.lazy + Suspense:
+const Dashboard = React.lazy(() => import("./Dashboard"));
+
+function App() {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Dashboard />
+    </Suspense>
+  );
+}
+```
+
+The `Dashboard` chunk is only downloaded when a route/component is first rendered. Combined with React Router, each route gets its own chunk — users only load code for pages they visit.
+
+---
+
+**Q224. How do error boundaries work in React?**
+
+**A:** Error boundaries are class components that catch JavaScript errors in their child tree during rendering and display a fallback UI.
+
+```jsx
+class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    logError(error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) return <h1>Something went wrong.</h1>;
+    return this.props.children;
+  }
+}
+```
+
+They do NOT catch errors in: event handlers, async code, SSR, or errors in the boundary itself. The `react-error-boundary` library provides a functional wrapper.
+
+---
+
+**Q225. What is the difference between SSR, CSR, SPA, and SSG?**
+
+**A:**
+
+|                                    | Initial Load        | Interactivity   | SEO       | Example                          |
+| ---------------------------------- | ------------------- | --------------- | --------- | -------------------------------- |
+| **CSR** (Client-Side Rendering)    | Slow (empty HTML)   | Fast after load | Poor      | Create React App                 |
+| **SSR** (Server-Side Rendering)    | Fast (full HTML)    | Fast            | Excellent | Next.js `getServerSideProps`     |
+| **SSG** (Static Site Generation)   | Fastest (pre-built) | Fast            | Excellent | Next.js `getStaticProps`, Gatsby |
+| **SPA** (Single Page App)          | Slow first load     | Instant nav     | Poor      | Most CSR apps                    |
+| **ISR** (Incremental Static Regen) | Fast (cached)       | Fast            | Excellent | Next.js with `revalidate`        |
+
+---
+
+**Q226. What are `getServerSideProps`, `getStaticProps`, and `getStaticPaths` in Next.js?**
+
+**A:**
+
+- **`getStaticProps`**: Runs at **build time** on the server. Returns data as props. Use for content that doesn't change often (blog posts, docs).
+- **`getServerSideProps`**: Runs on **every request** on the server. Use for real-time data (dashboards, user-specific pages).
+- **`getStaticPaths`**: Used with dynamic routes in SSG. Specifies which paths to pre-render at build time.
+
+```js
+// SSG with dynamic routes:
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return { paths: posts.map((p) => ({ params: { id: p.id } })), fallback: "blocking" };
+}
+
+export async function getStaticProps({ params }) {
+  const post = await getPost(params.id);
+  return { props: { post }, revalidate: 60 }; // ISR
+}
+```
+
+---
+
+
+---
+
+## 23. Advanced Framework Comparisons
+
+**Q265. React vs Angular vs Vue — which would you choose and why?**
+
+**A:** The right answer depends on project context, but here's the trade-off matrix:
+
+| Criteria             | React               | Angular                | Vue          |
+| -------------------- | ------------------- | ---------------------- | ------------ |
+| **Learning curve**   | Moderate            | Steep                  | Gentle       |
+| **Opinionation**     | Minimal (just UI)   | Fully opinionated      | Moderate     |
+| **Performance**      | Excellent (Fiber)   | Good                   | Excellent    |
+| **Team size**        | Any                 | Large enterprise       | Small–medium |
+| **TypeScript**       | Optional            | First-class (required) | Optional     |
+| **Ecosystem**        | Massive             | Large                  | Smaller      |
+| **Two-way binding**  | No (one-way)        | Yes (ngModel)          | Both options |
+| **State management** | Redux/Zustand/Jotai | NgRx/services          | Pinia/Vuex   |
+
+**Choose React** when: You want flexibility, hire from a large talent pool, or build diverse product types. Best for startups and product companies.
+
+**Choose Angular** when: Building large enterprise apps with strict structure, needing dependency injection, or the team already uses it.
+
+**Choose Vue** when: Rapid prototyping, smaller team, migrating from jQuery-era apps (progressive adoption), or Southeast Asian market (Vue is dominant there).
+
+---
+
+**Q266. Next.js vs Gatsby vs plain React — when do you choose each?**
+
+**A:**
+
+|                  | Plain React (CRA/Vite)  | Next.js                | Gatsby                       |
+| ---------------- | ----------------------- | ---------------------- | ---------------------------- |
+| **Rendering**    | CSR only                | CSR, SSR, SSG, ISR     | SSG primarily                |
+| **SEO**          | Poor                    | Excellent              | Excellent                    |
+| **Dynamic data** | Client fetch            | SSR/ISR                | Build-time + client          |
+| **Use case**     | Dashboards, SPAs        | Full-stack web apps    | Blogs, marketing sites       |
+| **API routes**   | Separate backend needed | Built-in `/api` routes | Limited                      |
+| **Build time**   | Fast                    | Fast                   | Can be slow (1000s of pages) |
+
+**Choose plain React** for authenticated dashboards where SEO doesn't matter (e.g., admin panels, internal tools).
+
+**Choose Next.js** for most public-facing web apps — it covers all rendering modes and includes API routes, making it a full-stack framework.
+
+**Choose Gatsby** for content-heavy sites (blogs, docs, marketing) where content changes infrequently and ultra-fast static delivery is the priority.
+
+---
+
+**Q267. When exactly do `constructor` and `getDerivedStateFromProps` run in class component lifecycle?**
+
+**A:**
+
+**Mounting order:**
+
+```
+constructor()
+  ↓
+static getDerivedStateFromProps(props, state)
+  ↓
+render()
+  ↓
+componentDidMount()
+```
+
+**Updating order (on props or setState change):**
+
+```
+static getDerivedStateFromProps(props, state)  ← runs before EVERY render
+  ↓
+shouldComponentUpdate(nextProps, nextState)
+  ↓
+render()
+  ↓
+getSnapshotBeforeUpdate(prevProps, prevState)
+  ↓
+componentDidUpdate(prevProps, prevState, snapshot)
+```
+
+**Key points:**
+
+- `constructor`: Runs once. Initialize state and bind methods here. **Never call `setState` here.**
+- `getDerivedStateFromProps`: **Static** (no `this`). Runs before _every_ render — both mounting and updating. Rarely needed; `componentDidUpdate` or hooks are usually better.
+
+---
+
+**Q268. What is `shouldComponentUpdate` and how does it relate to Pure Components?**
+
+**A:** `shouldComponentUpdate(nextProps, nextState)` is a lifecycle method that lets you **prevent unnecessary re-renders** by returning `false` when props/state haven't meaningfully changed.
+
+```jsx
+class MyComponent extends React.Component {
+  shouldComponentUpdate(nextProps, nextState) {
+    // Only re-render if the count changed:
+    return nextProps.count !== this.props.count;
+  }
+  render() {
+    return <div>{this.props.count}</div>;
+  }
+}
+```
+
+**`React.PureComponent`** is a class component that automatically implements `shouldComponentUpdate` with a **shallow comparison** of all props and state:
+
+```jsx
+class MyComponent extends React.PureComponent {
+  // shouldComponentUpdate is auto-implemented with shallow comparison
+  render() {
+    return <div>{this.props.count}</div>;
+  }
+}
+```
+
+**Shallow comparison** means it checks `prevProps.obj === nextProps.obj` (reference equality for objects/arrays) — NOT deep equality. So mutating an object directly won't trigger re-render even with PureComponent.
+
+**Functional equivalent:** `React.memo(Component)` — wraps a functional component with the same shallow-compare behaviour.
+
+---
+
+**Q269. How does DOM manipulation relate to uncontrolled components using `useRef`?**
+
+**A:** Uncontrolled components let the **DOM be the source of truth** for form values — you read them via `useRef` when needed (e.g., on submit), rather than syncing to React state on every keystroke.
+
+```jsx
+function Form() {
+  const nameRef = useRef(null);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // Direct DOM access — no React state involved:
+    console.log(nameRef.current.value);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input ref={nameRef} defaultValue="Initial" />
+      <button type="submit">Submit</button>
+    </form>
+  );
+}
+```
+
+**When to use uncontrolled:**
+
+- File inputs (`<input type="file">`) — always uncontrolled (React can't set file values).
+- Integrating with non-React DOM libraries (e.g., legacy jQuery plugins).
+- Performance-sensitive forms with many fields where re-rendering on every keystroke is costly.
+
+**Key DOM methods accessible via ref:** `.value`, `.focus()`, `.blur()`, `.scrollIntoView()`, `.getBoundingClientRect()`.
+
+---
+
